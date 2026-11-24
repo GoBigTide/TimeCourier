@@ -1,843 +1,180 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Time Courier — Timeline Quest</title>
-  <meta name="description" content="A factual adventure game for learning the world history timeline. Clue, order, map, discover." />
-  <style>
-    :root {
-      --bg: #0c0f14;
-      --surface: #161b24;
-      --surface2: #1e2533;
-      --border: #2c3548;
-      --text: #e8edf5;
-      --muted: #8b95a8;
-      --accent: #e8b84a;
-      --accent2: #6ec8ff;
-      --good: #3dd68c;
-      --bad: #ff6b6b;
-      --radius: 12px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-    .app { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
-    header { text-align: center; margin-bottom: 20px; }
-    header h1 { font-size: 1.85rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
-    header .tag {
-      color: var(--muted); font-size: 0.9rem; margin-top: 4px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .rank-bar {
-      display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
-      margin-top: 12px; font-size: 0.82rem; color: var(--muted);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .rank-bar strong { color: var(--accent); }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-    }
-    .panel h2 { font-size: 1.12rem; color: var(--accent2); margin-bottom: 10px; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-
-    button {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-weight: 600; font-size: 0.9rem;
-      border: none; border-radius: 8px;
-      padding: 11px 18px; cursor: pointer;
-      background: var(--accent); color: #1a1200;
-    }
-    button:hover { filter: brightness(1.06); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
-    button.secondary {
-      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
-    }
-    button.ghost { background: transparent; color: var(--muted); }
-    button.ghost:hover { color: var(--text); }
-
-    .era-def {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 8px;
-      margin: 12px 0 4px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .era-def div {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.75rem;
-    }
-    .era-def strong { display: block; color: var(--accent); font-size: 0.8rem; margin-bottom: 2px; }
-    .era-def span { color: var(--muted); }
-
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    .mode-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      cursor: pointer;
-      text-align: left;
-      transition: border-color 0.15s;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .mode-card:hover { border-color: var(--accent); }
-    .mode-card .name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-    .mode-card .meta { font-size: 0.78rem; color: var(--muted); }
-
-    .choices { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-    .choice {
-      text-align: left;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-    .choice:hover { border-color: var(--accent2); }
-    .choice.correct { border-color: var(--good); background: rgba(61,214,140,0.12); }
-    .choice.wrong { border-color: var(--bad); background: rgba(255,107,107,0.1); }
-
-    /* Relative timeline strip */
-    .order-board {
-      margin: 14px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .order-board .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .order-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .order-item {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      gap: 8px;
-      align-items: stretch;
-    }
-    .order-item .date {
-      font-size: 0.72rem;
-      color: var(--accent2);
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 4px;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .order-item .card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-    }
-    .order-item .card.anchor { opacity: 0.85; }
-    .order-item .card.target {
-      border: 1px dashed var(--accent);
-      background: rgba(232,184,74,0.08);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .insert-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .insert-btn {
-      flex: 1;
-      min-width: 120px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 500;
-      padding: 10px 8px;
-    }
-    .insert-btn:hover { border-color: var(--accent); }
-    .insert-btn.correct { border-color: var(--good); background: rgba(61,214,140,0.12); }
-    .insert-btn.wrong { border-color: var(--bad); background: rgba(255,107,107,0.1); }
-
-    /* Mini map */
-    .map-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      margin: 12px auto;
-      aspect-ratio: 2 / 1;
-      background: #0a1628;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .map-wrap svg { width: 100%; height: 100%; display: block; }
-    .map-regions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
-    .map-regions button {
-      background: var(--surface2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      padding: 8px 12px;
-    }
-    .map-regions button:hover { border-color: var(--accent2); }
-    .map-regions button.correct { border-color: var(--good); background: rgba(61,214,140,0.15); }
-    .map-regions button.wrong { border-color: var(--bad); background: rgba(255,107,107,0.12); }
-    .map-pin {
-      position: absolute;
-      width: 12px; height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid #fff;
-      transform: translate(-50%, -50%);
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-    .map-pin.show { opacity: 1; }
-
-    .story-box {
-      background: var(--surface2);
-      border-left: 3px solid var(--accent);
-      padding: 14px 16px;
-      border-radius: 0 8px 8px 0;
-      margin-top: 8px;
-    }
-    .story-box h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 4px; }
-    .story-box .when {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.8rem; color: var(--accent2); margin-bottom: 8px;
-    }
-    .story-box p { margin-bottom: 8px; font-size: 0.95rem; }
-    .story-box .why { color: var(--good); font-size: 0.9rem; }
-
-    .feedback {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.9rem;
-      margin: 8px 0;
-      min-height: 1.3em;
-    }
-    .feedback.good { color: var(--good); }
-    .feedback.bad { color: var(--bad); }
-
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    .progress-dots { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
-    .progress-dots span {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--border);
-    }
-    .progress-dots span.done { background: var(--good); }
-    .progress-dots span.current { background: var(--accent); box-shadow: 0 0 0 2px rgba(232,184,74,0.35); }
-
-    .hidden { display: none !important; }
-    footer {
-      text-align: center; margin-top: 28px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 0.75rem; color: var(--muted);
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Time Courier — Timeline Quest</title>
+<style>
+:root{--bg:#0c0f14;--surface:#161b24;--surface2:#1e2533;--border:#2c3548;--text:#e8edf5;--muted:#8b95a8;--accent:#e8b84a;--accent2:#6ec8ff;--good:#3dd68c;--bad:#ff6b6b;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Palatino Linotype",Palatino,Georgia,serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45}
+.app{max-width:900px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;margin-bottom:18px}
+header h1{font-size:1.85rem;font-weight:700;color:var(--accent)}
+header .tag{color:var(--muted);font-size:.9rem;margin-top:4px;font-family:system-ui,sans-serif}
+.rank-bar{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.82rem;color:var(--muted);font-family:system-ui,sans-serif}
+.rank-bar strong{color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.panel h2{font-size:1.12rem;color:var(--accent2);margin-bottom:10px}
+.muted{color:var(--muted);font-size:.88rem}
+.sans{font-family:system-ui,sans-serif}
+button{font-family:system-ui,sans-serif;font-weight:600;font-size:.9rem;border:none;border-radius:8px;padding:11px 18px;cursor:pointer;background:var(--accent);color:#1a1200}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.era-def{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0 4px;font-family:system-ui,sans-serif}
+.era-def div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.75rem}
+.era-def strong{display:block;color:var(--accent);font-size:.8rem;margin-bottom:2px}
+.era-def span{color:var(--muted)}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.mode-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;text-align:left;font-family:system-ui,sans-serif}
+.mode-card:hover{border-color:var(--accent)}
+.mode-card .name{font-weight:700;font-size:.95rem;margin-bottom:4px}
+.mode-card .meta{font-size:.78rem;color:var(--muted)}
+.choices{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.choice{text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:8px;font-family:system-ui,sans-serif;font-size:.92rem;font-weight:500}
+.choice:hover{border-color:var(--accent2)}
+.choice.correct{border-color:var(--good);background:rgba(61,214,140,.12)}
+.choice.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.order-board{margin:14px 0;font-family:system-ui,sans-serif}
+.order-board .hint{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.order-list{display:flex;flex-direction:column;gap:6px}
+.order-item{display:grid;grid-template-columns:72px 1fr;gap:8px}
+.order-item .date{font-size:.7rem;color:var(--accent2);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 4px;text-align:center;display:flex;align-items:center;justify-content:center}
+.order-item .card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.insert-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.insert-btn{flex:1;min-width:130px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:.78rem;font-weight:500;padding:10px 8px}
+.insert-btn:hover{border-color:var(--accent)}
+.insert-btn.correct{border-color:var(--good);background:rgba(61,214,140,.12)}
+.insert-btn.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.map-wrap{position:relative;width:100%;max-width:560px;margin:12px auto;aspect-ratio:2/1;background:#071018;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.map-wrap svg{width:100%;height:100%;display:block}
+.map-regions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.map-regions button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:.8rem;padding:8px 12px}
+.map-regions button:hover{border-color:var(--accent2)}
+.map-regions button.correct{border-color:var(--good);background:rgba(61,214,140,.15)}
+.map-regions button.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.map-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 0 3px rgba(232,184,74,.35)}
+.map-pin.show{opacity:1}
+.story-box{background:var(--surface2);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:8px}
+.story-box h3{color:var(--accent);font-size:1.05rem;margin-bottom:4px}
+.story-box .when{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--accent2);margin-bottom:8px}
+.story-box p{margin-bottom:8px;font-size:.95rem}
+.story-box .why{color:var(--good);font-size:.9rem}
+.feedback{font-family:system-ui,sans-serif;font-size:.9rem;margin:8px 0;min-height:1.3em}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.progress-dots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.progress-dots span{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.progress-dots span.done{background:var(--good)}
+.progress-dots span.current{background:var(--accent);box-shadow:0 0 0 2px rgba(232,184,74,.35)}
+.hidden{display:none!important}
+footer{text-align:center;margin-top:28px;font-family:system-ui,sans-serif;font-size:.75rem;color:var(--muted)}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>Time Courier</h1>
-      <p class="tag">Restore the Timeline · adventure · facts</p>
-      <div class="rank-bar">
-        <span>Rank: <strong id="rankLabel">Apprentice Courier</strong></span>
-        <span>Stars: <strong id="starLabel">0</strong></span>
-        <span>Sealed: <strong id="sealedLabel">0</strong></span>
-      </div>
-    </header>
-
-    <section id="viewHub">
-      <div class="panel">
-        <h2>Briefing</h2>
-        <p>
-          Courier, events have slipped out of order across the whole Timeline.
-          Use clues to identify them, place them <em>among</em> other events, and pin them on the world map.
-        </p>
-        <p class="muted sans" style="margin-top:8px">
-          Eras below are approximate bookmarks—the same kind of date anchors classical timelines use.
-        </p>
-        <div class="era-def">
-          <div><strong>Ancient</strong><span>to ~500 BC</span></div>
-          <div><strong>Classical</strong><span>~500 BC – AD 500</span></div>
-          <div><strong>Medieval</strong><span>~AD 500 – 1400</span></div>
-          <div><strong>Renaissance</strong><span>~1400 – 1600</span></div>
-          <div><strong>Exploration</strong><span>~1450 – 1700</span></div>
-          <div><strong>Modern</strong><span>~1700 – present</span></div>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>Choose a mission pack</h2>
-        <div class="mode-grid" id="modeGrid"></div>
-        <div class="actions">
-          <button class="secondary" id="resetBtn" type="button">Reset progress</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="viewMission" class="hidden">
-      <div class="panel">
-        <div class="sans muted" id="missionMeta">Mission</div>
-        <div class="progress-dots" id="missionDots"></div>
-        <h2 id="missionTitle">Clue</h2>
-        <p id="missionClue" style="font-size:1.05rem;margin-top:4px"></p>
-
-        <div id="stepChoose">
-          <p class="muted sans" style="margin-top:12px">What event is this?</p>
-          <div class="choices" id="choices"></div>
-          <div class="feedback" id="chooseFeedback"></div>
-        </div>
-
-        <div id="stepOrder" class="hidden">
-          <div class="order-board">
-            <p class="hint">These events are already sealed on the Timeline (oldest at top). Where does the new event fit?</p>
-            <div class="order-list" id="orderList"></div>
-            <div class="insert-row" id="insertRow"></div>
-          </div>
-          <div class="feedback" id="orderFeedback"></div>
-        </div>
-
-        <div id="stepMap" class="hidden">
-          <p class="muted sans">Pin it on the map — which region fits best?</p>
-          <div class="map-wrap" id="mapWrap">
-            <svg viewBox="0 0 400 200" aria-hidden="true">
-              <!-- Very simple world suggestion shapes -->
-              <ellipse cx="70" cy="90" rx="45" ry="55" fill="#1a3a28" opacity="0.9"/>
-              <text x="70" y="94" text-anchor="middle" fill="#8b95a8" font-size="9" font-family="sans-serif">Americas</text>
-              <ellipse cx="200" cy="70" rx="55" ry="40" fill="#1a2a3a" opacity="0.9"/>
-              <text x="200" y="74" text-anchor="middle" fill="#8b95a8" font-size="9" font-family="sans-serif">Europe</text>
-              <ellipse cx="230" cy="120" rx="40" ry="45" fill="#2a2a1a" opacity="0.9"/>
-              <text x="230" y="124" text-anchor="middle" fill="#8b95a8" font-size="9" font-family="sans-serif">Africa</text>
-              <ellipse cx="300" cy="90" rx="50" ry="50" fill="#2a1a2a" opacity="0.9"/>
-              <text x="300" y="94" text-anchor="middle" fill="#8b95a8" font-size="9" font-family="sans-serif">Asia</text>
-              <ellipse cx="350" cy="150" rx="30" ry="25" fill="#1a2a2a" opacity="0.9"/>
-              <text x="350" y="154" text-anchor="middle" fill="#8b95a8" font-size="8" font-family="sans-serif">Oceania</text>
-              <ellipse cx="155" cy="100" rx="28" ry="22" fill="#2a2218" opacity="0.95"/>
-              <text x="155" y="104" text-anchor="middle" fill="#8b95a8" font-size="8" font-family="sans-serif">Near East</text>
-            </svg>
-            <div class="map-pin" id="mapPin"></div>
-          </div>
-          <div class="map-regions" id="mapRegions"></div>
-          <div class="feedback" id="mapFeedback"></div>
-        </div>
-
-        <div id="stepStory" class="hidden">
-          <div class="story-box">
-            <h3 id="storyTitle"></h3>
-            <div class="when" id="storyWhen"></div>
-            <p id="storyWhat"></p>
-            <p class="why" id="storyWhy"></p>
-          </div>
-          <div class="actions">
-            <button id="nextBtn" type="button">Next mission</button>
-            <button class="secondary" id="hubBtn" type="button">Mission select</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="viewComplete" class="hidden">
-      <div class="panel" style="text-align:center">
-        <h2 id="completeTitle">Pack complete</h2>
-        <p id="completeBody" style="margin:10px 0 16px"></p>
-        <div class="actions" style="justify-content:center">
-          <button id="completeHubBtn" type="button">Back to missions</button>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      Original educational content · approximate era dates for learning · not affiliated with Classical Conversations
-    </footer>
-  </div>
-
-  <script>
-    /**
-     * year: approximate sortable year (negative = BC)
-     * region: americas | europe | africa | asia | near_east | oceania | global
-     * era: label for display
-     */
-    const EVENTS = [
-      { id: 'creation', title: 'Creation', year: -4000, yearLabel: 'Beginning', region: 'global', era: 'Ancient',
-        clue: 'The story of the world opens not with a city or a king, but with the making of everything that is.',
-        what: 'In the biblical account, God creates the heavens, the earth, and all living things, culminating in human beings made in His image.',
-        why: 'The starting point of the timeline many classical students memorize.' },
-      { id: 'flood', title: 'The Flood', year: -2500, yearLabel: 'Early biblical history', region: 'near_east', era: 'Ancient',
-        clue: 'A worldwide judgment by water; one family and an ark full of life are preserved.',
-        what: 'The biblical narrative describes a great flood. Noah, his family, and animals in the ark survive.',
-        why: 'A major turning point in early biblical history near the start of classical timeline work.' },
-      { id: 'babel', title: 'Tower of Babel', year: -2200, yearLabel: 'Early biblical history', region: 'near_east', era: 'Ancient',
-        clue: 'People build a tower to make a name for themselves—and their shared language is confused.',
-        what: 'According to Genesis, humanity unites to build a tower. Language is confused and people scatter.',
-        why: 'Explains the spreading of nations and languages in the biblical story.' },
-      { id: 'abraham', title: 'Abraham', year: -2000, yearLabel: 'c. 2000 BC', region: 'near_east', era: 'Ancient',
-        clue: 'Called to leave his homeland; promised descendants as numerous as the stars.',
-        what: 'Abraham is called by God to a new land and becomes patriarch of Israel—central in Judaism, Christianity, and Islam.',
-        why: 'His covenant and family line shape the rest of biblical history.' },
-      { id: 'exodus', title: 'The Exodus', year: -1446, yearLabel: 'c. 1400s BC', region: 'near_east', era: 'Ancient',
-        clue: 'A people enslaved in a great river empire are led out through water and wilderness toward freedom.',
-        what: 'Moses leads Israel out of Egypt. Passover, the sea crossing, and Sinai follow.',
-        why: 'Israel’s founding rescue story—a pattern of redemption remembered for millennia.' },
-      { id: 'david', title: 'King David', year: -1000, yearLabel: 'c. 1000 BC', region: 'near_east', era: 'Ancient',
-        clue: 'A shepherd becomes king of Israel and makes Jerusalem his capital.',
-        what: 'David unites the tribes, establishes Jerusalem as capital, and is remembered as warrior and psalmist.',
-        why: 'His kingdom and lineage are central to Israel’s identity and later messianic hope.' },
-      { id: 'split', title: 'Division of the Kingdom of Israel', year: -930, yearLabel: 'c. 930 BC', region: 'near_east', era: 'Ancient',
-        clue: 'After a wise king’s reign, the nation splits in two—north and south.',
-        what: 'After Solomon, the kingdom divides into Israel (north) and Judah (south).',
-        why: 'The split shapes centuries of conflict, prophecy, and exile.' },
-      { id: 'fall-israel', title: 'Fall of Israel to Assyria', year: -722, yearLabel: '722 BC', region: 'near_east', era: 'Ancient',
-        clue: 'The northern kingdom falls to a fierce Mesopotamian empire famous for its armies.',
-        what: 'Assyria conquers northern Israel and deports many of its people.',
-        why: 'Ends the northern kingdom and scatters the “lost tribes.”' },
-      { id: 'fall-judah', title: 'Fall of Judah to Babylon', year: -586, yearLabel: '586 BC', region: 'near_east', era: 'Ancient',
-        clue: 'Jerusalem’s walls and temple fall; the southern kingdom is taken into exile by the rivers of Babylon.',
-        what: 'Babylon destroys Jerusalem and the Temple and carries many into exile.',
-        why: 'Exile transforms Jewish faith and sets the stage for return.' },
-      { id: 'greece', title: 'Golden Age of Greece', year: -450, yearLabel: 'c. 500–300 BC', region: 'europe', era: 'Classical',
-        clue: 'City-states by the sea give the world democracy experiments, philosophy, and the Olympic games.',
-        what: 'Greek city-states produce art, drama, philosophy, and political ideas that still shape the West.',
-        why: 'Greek thought becomes a foundation for later education and government.' },
-      { id: 'alexander', title: 'Alexander the Great', year: -330, yearLabel: '336–323 BC', region: 'near_east', era: 'Classical',
-        clue: 'A young king from Macedon conquers from Greece to India before dying in his thirties.',
-        what: 'Alexander builds a vast empire and spreads Greek culture across the Near East.',
-        why: 'Links East and West in a shared Hellenistic world.' },
-      { id: 'rome', title: 'Rise of Rome', year: -200, yearLabel: 'c. 500 BC onward', region: 'europe', era: 'Classical',
-        clue: 'A city on seven hills grows from republic to Mediterranean superpower.',
-        what: 'Rome expands through Italy and beyond—law, roads, legions, republic, then empire.',
-        why: 'Roman law and language shape Europe for centuries.' },
-      { id: 'jesus-birth', title: 'Birth of Jesus Christ', year: -4, yearLabel: 'c. 4–6 BC', region: 'near_east', era: 'Classical',
-        clue: 'In the days of Caesar Augustus, a child is born in Bethlehem who will divide history itself.',
-        what: 'Jesus is born in Bethlehem during the Roman era. Christians confess Him as Messiah.',
-        why: 'The hinge of the traditional Western calendar (BC/AD).' },
-      { id: 'jesus-death', title: 'Crucifixion and Resurrection of Christ', year: 33, yearLabel: 'c. AD 30–33', region: 'near_east', era: 'Classical',
-        clue: 'Under a Roman governor, a cross stands outside Jerusalem—and a tomb is found empty.',
-        what: 'Jesus is crucified under Pontius Pilate and, according to Christian witness, rises from the dead.',
-        why: 'The central claim of Christianity and spark of the Church’s mission.' },
-      { id: 'pentecost', title: 'Pentecost', year: 33.5, yearLabel: 'c. AD 30–33', region: 'near_east', era: 'Classical',
-        clue: 'In Jerusalem, wind and fire—and a crowd hears the apostles in many languages.',
-        what: 'The Spirit comes at Pentecost; Peter preaches; thousands believe. The Church begins its public life.',
-        why: 'Marks the launch of the Christian church into the world.' },
-      { id: 'nero', title: 'Emperor Nero', year: 64, yearLabel: 'AD 54–68', region: 'europe', era: 'Classical',
-        clue: 'A Roman emperor infamous for tyranny and for blaming a great fire on a new religious group.',
-        what: 'Nero rules amid cruelty. Tradition holds Peter and Paul were martyred in his era.',
-        why: 'Early conflict between Rome and the Church.' },
-      { id: 'fall-rome', title: 'Fall of Rome (West)', year: 476, yearLabel: 'AD 476', region: 'europe', era: 'Classical',
-        clue: 'The last emperor in the West is deposed; the ancient order of Rome in Europe collapses.',
-        what: 'Odoacer deposes the last Western emperor. The East continues; the West fragments.',
-        why: 'A common bookmark between ancient and medieval worlds (~AD 500).' },
-      { id: 'augustine', title: 'Augustine of Hippo', year: 400, yearLabel: 'AD 354–430', region: 'africa', era: 'Medieval',
-        clue: 'A North African thinker writes of two cities—the City of God and the city of man—as Rome trembles.',
-        what: 'Augustine becomes a bishop and major theologian (Confessions, City of God).',
-        why: 'Shapes Western Christianity and medieval thought.' },
-      { id: 'islam', title: 'Muhammad and the Rise of Islam', year: 622, yearLabel: 'c. AD 610–632', region: 'near_east', era: 'Medieval',
-        clue: 'In Arabia, a new faith spreads swiftly and will soon reach from Spain to India.',
-        what: 'Muhammad proclaims Islam; after his death, caliphates expand rapidly.',
-        why: 'Islam becomes a major world civilization in the medieval era.' },
-      { id: 'charlemagne', title: 'Charlemagne', year: 800, yearLabel: 'Crowned AD 800', region: 'europe', era: 'Medieval',
-        clue: 'A Frankish king is crowned emperor in Rome on Christmas Day, uniting much of western Europe.',
-        what: 'Charlemagne builds a Christian empire in the West and promotes learning.',
-        why: 'Model of medieval Christian kingship and European unity.' },
-      { id: 'hastings', title: 'Battle of Hastings', year: 1066, yearLabel: 'AD 1066', region: 'europe', era: 'Medieval',
-        clue: 'In England, an arrow and a hard-fought field put a Norman duke on the throne.',
-        what: 'William of Normandy defeats Harold and becomes king of England.',
-        why: 'Transforms English language, law, and aristocracy.' },
-      { id: 'magna-carta', title: 'Magna Carta', year: 1215, yearLabel: 'AD 1215', region: 'europe', era: 'Medieval',
-        clue: 'English barons force a king to seal a charter limiting his power under law.',
-        what: 'King John accepts Magna Carta—important limits on royal power.',
-        why: 'Symbol of limited government and the rule of law.' },
-      { id: 'printing', title: 'Invention of the Printing Press', year: 1455, yearLabel: 'c. AD 1450s', region: 'europe', era: 'Renaissance',
-        clue: 'Movable type multiplies books; ideas travel faster than any courier on horseback.',
-        what: 'Gutenberg’s press makes books cheaper and far more common in Europe.',
-        why: 'Fuels Renaissance, Reformation, science, and literacy.' },
-      { id: 'columbus', title: 'Columbus reaches the Americas', year: 1492, yearLabel: 'AD 1492', region: 'americas', era: 'Exploration',
-        clue: 'An Italian sailor under a Spanish flag crosses the Atlantic and lands in a “New World.”',
-        what: 'Columbus reaches the Caribbean, opening lasting contact between Europe and the Americas.',
-        why: 'Begins an age of global exchange, conquest, and transformation.' },
-      { id: 'reformation', title: 'The Reformation', year: 1517, yearLabel: 'Beginning AD 1517', region: 'europe', era: 'Renaissance',
-        clue: 'A monk’s challenge to church practices splits Western Christianity into Protestant and Catholic paths.',
-        what: 'Luther’s 95 Theses help spark the Protestant Reformation across Europe.',
-        why: 'Reshapes church, politics, and culture in the West.' },
-      { id: 'us-independence', title: 'American Declaration of Independence', year: 1776, yearLabel: 'AD 1776', region: 'americas', era: 'Modern',
-        clue: 'Colonies across the ocean declare that governments derive just powers from the consent of the governed.',
-        what: 'American colonies declare independence and fight to found a republic.',
-        why: 'Ideas of liberty and self-government influence the world.' },
-      { id: 'french-rev', title: 'French Revolution', year: 1789, yearLabel: 'Beginning AD 1789', region: 'europe', era: 'Modern',
-        clue: 'In Paris, a cry for liberty topples a monarchy—and shakes all Europe.',
-        what: 'France’s revolution overthrows the old regime and spreads new political ideas through upheaval and war.',
-        why: 'A hinge of modern politics—and a warning about revolution’s costs.' },
-      { id: 'wwii', title: 'World War II', year: 1939, yearLabel: 'AD 1939–1945', region: 'global', era: 'Modern',
-        clue: 'A second global war engulfs continents; tyranny is defeated at a terrible price.',
-        what: 'Allied nations defeat the Axis. The war ends with victory and the nuclear age.',
-        why: 'Reshapes the modern map, human rights ideals, and world power.' }
-    ];
-
-    const REGIONS = [
-      { id: 'near_east', label: 'Near East / Middle East', pin: [38, 50] },
-      { id: 'europe', label: 'Europe', pin: [50, 35] },
-      { id: 'africa', label: 'Africa', pin: [57, 60] },
-      { id: 'asia', label: 'Asia', pin: [75, 45] },
-      { id: 'americas', label: 'Americas', pin: [18, 45] },
-      { id: 'oceania', label: 'Oceania', pin: [88, 75] },
-      { id: 'global', label: 'Global / whole world', pin: [50, 50] }
-    ];
-
-    const PACKS = [
-      { id: 'mixed', name: 'Full Timeline Run', meta: 'Events from across all eras — hardest placement', filter: () => true },
-      { id: 'ancient-class', name: 'Ancient & Classical', meta: 'Creation through Fall of Rome', filter: e => e.year <= 476 },
-      { id: 'med-mod', name: 'Medieval to Modern', meta: 'Augustine through World War II', filter: e => e.year >= 400 },
-      { id: 'review', name: 'Review Sealed Events', meta: 'Replay what you have already sealed', filter: e => !!save.sealed[e.id] }
-    ];
-
-    const RANKS = [[0,'Apprentice Courier'],[5,'Timeline Runner'],[12,'Era Scout'],[20,'Chronicle Keeper'],[28,'Master Courier']];
-    const SAVE_KEY = 'timeCourierSaveV2';
-
-    let save = loadSave();
-    let pack = null;
-    let queue = [];
-    let qIndex = 0;
-    let current = null;
-    let locked = false;
-
-    function loadSave() {
-      try {
-        const r = localStorage.getItem(SAVE_KEY);
-        if (r) return JSON.parse(r);
-      } catch (_) {}
-      return { sealed: {}, stars: 0 };
-    }
-    function persist() {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-      updateRank();
-    }
-    function updateRank() {
-      const n = Object.keys(save.sealed).length;
-      document.getElementById('sealedLabel').textContent = n;
-      document.getElementById('starLabel').textContent = save.stars || 0;
-      let rank = RANKS[0][1];
-      for (const [k, name] of RANKS) if (n >= k) rank = name;
-      document.getElementById('rankLabel').textContent = rank;
-    }
-
-    function shuffle(a) {
-      const x = a.slice();
-      for (let i = x.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [x[i], x[j]] = [x[j], x[i]];
-      }
-      return x;
-    }
-
-    function show(id) {
-      ['viewHub', 'viewMission', 'viewComplete'].forEach(v => {
-        document.getElementById(v).classList.toggle('hidden', v !== id);
-      });
-    }
-
-    function renderHub() {
-      updateRank();
-      const grid = document.getElementById('modeGrid');
-      grid.innerHTML = '';
-      PACKS.forEach(p => {
-        const pool = EVENTS.filter(p.filter);
-        if (p.id === 'review' && pool.length < 3) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'mode-card';
-        btn.innerHTML = `<div class="name">${p.name}</div><div class="meta">${p.meta}<br/>${pool.length} events available</div>`;
-        btn.addEventListener('click', () => startPack(p));
-        grid.appendChild(btn);
-      });
-      show('viewHub');
-    }
-
-    function startPack(p) {
-      pack = p;
-      let pool = shuffle(EVENTS.filter(p.filter));
-      if (p.id !== 'review') {
-        const un = pool.filter(e => !save.sealed[e.id]);
-        const se = pool.filter(e => save.sealed[e.id]);
-        pool = un.concat(se);
-      }
-      queue = pool.slice(0, Math.min(7, pool.length));
-      qIndex = 0;
-      if (!queue.length) {
-        alert('Not enough events for this pack yet. Seal a few first, or pick another pack.');
-        return;
-      }
-      startMission();
-    }
-
-    function startMission() {
-      if (qIndex >= queue.length) {
-        document.getElementById('completeTitle').textContent = 'Mission pack complete';
-        document.getElementById('completeBody').textContent =
-          `You finished ${queue.length} missions. Stars: ${save.stars}. Keep sealing the Timeline!`;
-        show('viewComplete');
-        return;
-      }
-      current = queue[qIndex];
-      locked = false;
-
-      document.getElementById('missionMeta').textContent =
-        `${pack.name} · Mission ${qIndex + 1} of ${queue.length}`;
-      document.getElementById('missionTitle').textContent = 'Clue from the Archives';
-      document.getElementById('missionClue').textContent = '“' + current.clue + '”';
-
-      const dots = document.getElementById('missionDots');
-      dots.innerHTML = '';
-      for (let i = 0; i < queue.length; i++) {
-        const s = document.createElement('span');
-        if (i < qIndex) s.className = 'done';
-        if (i === qIndex) s.className = 'current';
-        dots.appendChild(s);
-      }
-
-      // Identify step
-      const distractors = shuffle(EVENTS.filter(e => e.id !== current.id)).slice(0, 3);
-      const opts = shuffle([current, ...distractors]);
-      const box = document.getElementById('choices');
-      box.innerHTML = '';
-      document.getElementById('chooseFeedback').textContent = '';
-      document.getElementById('chooseFeedback').className = 'feedback';
-      opts.forEach(ev => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'choice';
-        b.textContent = ev.title;
-        b.addEventListener('click', () => onChoose(ev, b));
-        box.appendChild(b);
-      });
-
-      document.getElementById('stepChoose').classList.remove('hidden');
-      document.getElementById('stepOrder').classList.add('hidden');
-      document.getElementById('stepMap').classList.add('hidden');
-      document.getElementById('stepStory').classList.add('hidden');
-      show('viewMission');
-    }
-
-    function onChoose(ev, btn) {
-      if (locked) return;
-      locked = true;
-      const buttons = [...document.getElementById('choices').children];
-      buttons.forEach(b => { b.disabled = true; });
-      const fb = document.getElementById('chooseFeedback');
-      if (ev.id === current.id) {
-        btn.classList.add('correct');
-        fb.textContent = 'Identified. Now place it among other events.';
-        fb.className = 'feedback good';
-        save.stars = (save.stars || 0) + 1;
-        persist();
-      } else {
-        btn.classList.add('wrong');
-        const right = buttons.find(b => b.textContent === current.title);
-        if (right) right.classList.add('correct');
-        fb.textContent = 'The archives name it: ' + current.title + '. Place it to learn where it fits.';
-        fb.className = 'feedback bad';
-      }
-      setTimeout(() => showOrderStep(), ev.id === current.id ? 450 : 850);
-    }
-
-    /** Build 3 chronological anchors + insert options for current event */
-    function showOrderStep() {
-      locked = false;
-      document.getElementById('stepChoose').classList.add('hidden');
-      document.getElementById('stepOrder').classList.remove('hidden');
-      document.getElementById('orderFeedback').textContent = '';
-      document.getElementById('orderFeedback').className = 'feedback';
-
-      // Pick 3 other events spanning around current when possible
-      const others = shuffle(EVENTS.filter(e => e.id !== current.id));
-      let anchors = others.slice(0, 3);
-      // Prefer spread: one before, one after if possible
-      const before = others.filter(e => e.year < current.year).slice(0, 2);
-      const after = others.filter(e => e.year > current.year).slice(0, 2);
-      if (before.length && after.length) {
-        anchors = shuffle([before[0], after[0], (before[1] || after[1] || others[0])]).slice(0, 3);
-      }
-      anchors.sort((a, b) => a.year - b.year);
-
-      const list = document.getElementById('orderList');
-      list.innerHTML = '';
-      anchors.forEach(a => {
-        const row = document.createElement('div');
-        row.className = 'order-item';
-        row.innerHTML = `<div class="date">${a.yearLabel}</div><div class="card anchor">${a.title}<div class="muted" style="font-size:0.72rem;margin-top:2px">${a.era}</div></div>`;
-        list.appendChild(row);
-      });
-
-      // Insert positions: before all, between, after all
-      const positions = [];
-      positions.push({ label: `Before ${anchors[0].title}`, correctYearSlot: 0, hint: anchors[0] });
-      for (let i = 0; i < anchors.length - 1; i++) {
-        positions.push({
-          label: `Between ${anchors[i].title} and ${anchors[i + 1].title}`,
-          correctYearSlot: i + 1,
-          left: anchors[i],
-          right: anchors[i + 1]
-        });
-      }
-      positions.push({
-        label: `After ${anchors[anchors.length - 1].title}`,
-        correctYearSlot: anchors.length,
-        hint: anchors[anchors.length - 1]
-      });
-
-      // Which position is correct?
-      let correctIndex = 0;
-      if (current.year < anchors[0].year) correctIndex = 0;
-      else if (current.year > anchors[anchors.length - 1].year) correctIndex = anchors.length;
-      else {
-        for (let i = 0; i < anchors.length - 1; i++) {
-          if (current.year >= anchors[i].year && current.year <= anchors[i + 1].year) {
-            correctIndex = i + 1;
-            break;
-          }
-        }
-      }
-
-      const row = document.getElementById('insertRow');
-      row.innerHTML = '';
-      positions.forEach((pos, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'insert-btn';
-        b.textContent = pos.label;
-        b.addEventListener('click', () => onOrder(idx, correctIndex, b, positions));
-        row.appendChild(b);
-      });
-    }
-
-    function onOrder(chosen, correct, btn, positions) {
-      if (locked) return;
-      locked = true;
-      const buttons = [...document.getElementById('insertRow').children];
-      buttons.forEach(b => { b.disabled = true; });
-      const fb = document.getElementById('orderFeedback');
-
-      if (chosen === correct) {
-        btn.classList.add('correct');
-        fb.textContent = `Right order. ${current.title} (${current.yearLabel}) fits there — ${current.era} era.`;
-        fb.className = 'feedback good';
-        save.stars = (save.stars || 0) + 1;
-        persist();
-      } else {
-        btn.classList.add('wrong');
-        buttons[correct].classList.add('correct');
-        fb.textContent = `${current.title} is ${current.yearLabel} (${current.era}). Correct slot highlighted.`;
-        fb.className = 'feedback bad';
-      }
-      setTimeout(() => showMapStep(), chosen === correct ? 500 : 900);
-    }
-
-    function showMapStep() {
-      locked = false;
-      document.getElementById('stepOrder').classList.add('hidden');
-      document.getElementById('stepMap').classList.remove('hidden');
-      document.getElementById('mapFeedback').textContent = '';
-      document.getElementById('mapFeedback').className = 'feedback';
-      document.getElementById('mapPin').classList.remove('show');
-
-      const box = document.getElementById('mapRegions');
-      box.innerHTML = '';
-      // Show correct region + 3 wrong
-      const correct = REGIONS.find(r => r.id === current.region) || REGIONS[0];
-      const opts = shuffle([correct, ...shuffle(REGIONS.filter(r => r.id !== correct.id)).slice(0, 3)]);
-      opts.forEach(r => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = r.label;
-        b.addEventListener('click', () => onMap(r, correct, b));
-        box.appendChild(b);
-      });
-    }
-
-    function onMap(chosen, correct, btn) {
-      if (locked) return;
-      locked = true;
-      const buttons = [...document.getElementById('mapRegions').children];
-      buttons.forEach(b => { b.disabled = true; });
-      const fb = document.getElementById('mapFeedback');
-      const pin = document.getElementById('mapPin');
-      pin.style.left = correct.pin[0] + '%';
-      pin.style.top = correct.pin[1] + '%';
-      pin.classList.add('show');
-
-      if (chosen.id === correct.id) {
-        btn.classList.add('correct');
-        fb.textContent = 'Mapped. Story unlocked.';
-        fb.className = 'feedback good';
-        save.stars = (save.stars || 0) + 1;
-        persist();
-      } else {
-        btn.classList.add('wrong');
-        const right = buttons.find(b => b.textContent === correct.label);
-        if (right) right.classList.add('correct');
-        fb.textContent = `Best fit: ${correct.label}.`;
-        fb.className = 'feedback bad';
-      }
-      if (!save.sealed[current.id]) {
-        save.sealed[current.id] = true;
-        persist();
-      }
-      setTimeout(() => showStory(), chosen.id === correct.id ? 450 : 800);
-    }
-
-    function showStory() {
-      document.getElementById('stepMap').classList.add('hidden');
-      document.getElementById('stepStory').classList.remove('hidden');
-      document.getElementById('storyTitle').textContent = current.title;
-      document.getElementById('storyWhen').textContent =
-        `${current.yearLabel} · ${current.era} era · ${REGIONS.find(r => r.id === current.region)?.label || ''}`;
-      document.getElementById('storyWhat').textContent = current.what;
-      document.getElementById('storyWhy').textContent = 'Why it matters: ' + current.why;
-      document.getElementById('nextBtn').textContent =
-        qIndex >= queue.length - 1 ? 'Finish pack' : 'Next mission';
-    }
-
-    document.getElementById('nextBtn').addEventListener('click', () => {
-      qIndex++;
-      startMission();
-    });
-    document.getElementById('hubBtn').addEventListener('click', renderHub);
-    document.getElementById('completeHubBtn').addEventListener('click', renderHub);
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      if (confirm('Reset all progress on this device?')) {
-        save = { sealed: {}, stars: 0 };
-        persist();
-        renderHub();
-      }
-    });
-
-    renderHub();
-  </script>
+<div class="app">
+<header>
+<h1>Time Courier</h1>
+<p class="tag">Restore the Timeline · adventure · facts</p>
+<div class="rank-bar">
+<span>Rank: <strong id="rankLabel">Apprentice Courier</strong></span>
+<span>Stars: <strong id="starLabel">0</strong></span>
+<span>Sealed: <strong id="sealedLabel">0</strong></span>
+</div>
+</header>
+<section id="viewHub">
+<div class="panel">
+<h2>Briefing</h2>
+<p>Courier, events have slipped out of order. Identify each from a clue, place it <em>between nearby events</em>, then pin it on the map.</p>
+<p class="muted sans" style="margin-top:8px">Approximate era bookmarks:</p>
+<div class="era-def">
+<div><strong>Ancient</strong><span>to ~500 BC</span></div>
+<div><strong>Classical</strong><span>~500 BC – AD 500</span></div>
+<div><strong>Medieval</strong><span>~AD 500 – 1400</span></div>
+<div><strong>Renaissance</strong><span>~1400 – 1600</span></div>
+<div><strong>Exploration</strong><span>~1450 – 1700</span></div>
+<div><strong>Modern</strong><span>~1700 – present</span></div>
+</div>
+</div>
+<div class="panel">
+<h2>Mission packs</h2>
+<div class="mode-grid" id="modeGrid"></div>
+<div class="actions"><button class="secondary" id="resetBtn" type="button">Reset progress</button></div>
+</div>
+</section>
+<section id="viewMission" class="hidden">
+<div class="panel">
+<div class="sans muted" id="missionMeta">Mission</div>
+<div class="progress-dots" id="missionDots"></div>
+<h2 id="missionTitle">Clue</h2>
+<p id="missionClue" style="font-size:1.05rem;margin-top:4px"></p>
+<div id="stepChoose">
+<p class="muted sans" style="margin-top:12px">What event is this?</p>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="chooseFeedback"></div>
+</div>
+<div id="stepOrder" class="hidden">
+<div class="order-board">
+<p class="hint">Nearby events on the Timeline (oldest at top). Where does the new event fit?</p>
+<div class="order-list" id="orderList"></div>
+<div class="insert-row" id="insertRow"></div>
+</div>
+<div class="feedback" id="orderFeedback"></div>
+</div>
+<div id="stepMap" class="hidden">
+<p class="muted sans">Pin it on the map — which region fits best?</p>
+<div class="map-wrap">
+<svg viewBox="0 0 1000 500" aria-hidden="true">
+<rect width="1000" height="500" fill="#071018"/>
+<path fill="#1a4a32" d="M80 80 C120 60 160 70 180 110 C200 160 190 220 170 280 C150 340 140 400 160 450 C130 460 90 420 70 360 C50 280 40 200 55 140 C60 110 70 90 80 80Z"/>
+<path fill="#1a4a32" d="M180 280 C220 300 240 360 230 420 C210 460 170 470 150 440 C140 400 150 340 170 280Z"/>
+<path fill="#1a3a55" d="M480 90 C520 70 560 80 580 110 C600 140 590 170 560 180 C530 190 500 180 480 160 C460 130 460 110 480 90Z"/>
+<path fill="#3a3520" d="M500 200 C560 190 600 220 610 280 C620 350 600 410 560 440 C520 460 480 430 470 370 C460 300 470 230 500 200Z"/>
+<path fill="#4a3a22" d="M600 200 C640 190 670 210 680 250 C670 290 640 300 610 280 C590 250 590 220 600 200Z"/>
+<path fill="#3a2450" d="M620 80 C720 50 820 70 880 120 C920 160 930 220 900 270 C860 320 780 330 720 300 C680 280 650 240 640 190 C630 140 640 100 620 80Z"/>
+<path fill="#3a2450" d="M720 280 C750 290 760 330 740 360 C720 370 700 340 710 300 C712 290 715 282 720 280Z"/>
+<path fill="#1a3a3a" d="M820 360 C880 350 940 380 950 420 C940 460 880 470 840 450 C800 430 800 380 820 360Z"/>
+<g fill="#9aa8bc" font-size="22" font-family="system-ui,sans-serif" text-anchor="middle">
+<text x="130" y="200">Americas</text>
+<text x="530" y="130">Europe</text>
+<text x="540" y="320">Africa</text>
+<text x="640" y="245">Near East</text>
+<text x="780" y="180">Asia</text>
+<text x="880" y="420">Oceania</text>
+</g>
+</svg>
+<div class="map-pin" id="mapPin"></div>
+</div>
+<div class="map-regions" id="mapRegions"></div>
+<div class="feedback" id="mapFeedback"></div>
+</div>
+<div id="stepStory" class="hidden">
+<div class="story-box">
+<h3 id="storyTitle"></h3>
+<div class="when" id="storyWhen"></div>
+<p id="storyWhat"></p>
+<p class="why" id="storyWhy"></p>
+</div>
+<div class="actions">
+<button id="nextBtn" type="button">Next mission</button>
+<button class="secondary" id="hubBtn" type="button">Mission select</button>
+</div>
+</div>
+</div>
+</section>
+<section id="viewComplete" class="hidden">
+<div class="panel" style="text-align:center">
+<h2 id="completeTitle">Pack complete</h2>
+<p id="completeBody" style="margin:10px 0 16px"></p>
+<div class="actions" style="justify-content:center">
+<button id="completeHubBtn" type="button">Back to missions</button>
+</div>
+</div>
+</section>
+<footer>Original educational content · approximate dates · not affiliated with Classical Conversations</footer>
+</div>
+<script src="game.js"></script>
 </body>
 </html>
