@@ -101,7 +101,8 @@ footer{text-align:center;margin-top:28px;font-family:system-ui,sans-serif;font-s
 <div class="panel">
 <h2>Mission packs</h2>
 <div class="mode-grid" id="modeGrid"></div>
-<div class="actions"><button class="secondary" id="resetBtn" type="button">Reset progress</button></div>
+<div class="actions"><button class="secondary" id="timelineBtn" type="button">Browse timeline</button>
+<button class="secondary" id="resetBtn" type="button">Reset progress</button></div>
 </div>
 </section>
 <section id="viewMission" class="hidden">
@@ -150,6 +151,9 @@ footer{text-align:center;margin-top:28px;font-family:system-ui,sans-serif;font-s
 <div class="map-regions" id="mapRegions"></div>
 <div class="feedback" id="mapFeedback"></div>
 </div>
+<div id="stepContinue" class="hidden" style="margin-top:12px">
+<button type="button" id="continueBtn">Continue</button>
+</div>
 <div id="stepStory" class="hidden">
 <div class="story-box">
 <h3 id="storyTitle"></h3>
@@ -162,6 +166,14 @@ footer{text-align:center;margin-top:28px;font-family:system-ui,sans-serif;font-s
 <button class="secondary" id="hubBtn" type="button">Mission select</button>
 </div>
 </div>
+</div>
+</section>
+<section id="viewTimeline" class="hidden">
+<div class="panel">
+<h2>Timeline</h2>
+<p class="muted sans">All events by era. ★ = sealed in play.</p>
+<div id="timelineList"></div>
+<div class="actions"><button class="secondary" type="button" id="timelineBackBtn">Back</button></div>
 </div>
 </section>
 <section id="viewComplete" class="hidden">
