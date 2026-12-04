@@ -10,209 +10,627 @@ const REGIONS = [
 {id:'global',label:'Global / whole world',pin:[50,50]}
 ];
 const KINDS = {turning:'Turning point', people:'People / civilization', tech:'Science / culture / tech'};
-const PACKS = [
-{id:'mixed',name:'Full Timeline Run',meta:'Any era — range-aware placement',filter:()=>true},
-{id:'ancient',name:'Ancient World',meta:'Through Persia & classical setup',filter:e=>e.era==='Ancient'},
-{id:'classical',name:'Classical World',meta:'Greece, Rome, early Church',filter:e=>e.era==='Classical'},
-{id:'medieval',name:'Medieval World',meta:'Wider world AD 500–1500',filter:e=>e.era==='Medieval'},
-{id:'earlymod',name:'Renaissance & Exploration',meta:'Reform, empires, oceans',filter:e=>e.era==='Renaissance'||e.era==='Exploration'},
-{id:'modern',name:'Modern World',meta:'Revolutions to present',filter:e=>e.era==='Modern'},
-{id:'review',name:'Review Sealed',meta:'Replay sealed events',filter:e=>!!save.sealed[e.id]}
-];
-const RANKS=[[0,'Apprentice Courier'],[12,'Timeline Runner'],[30,'Era Scout'],[60,'Chronicle Keeper'],[100,'Master Courier']];
-const SAVE_KEY='timeCourierSaveV5';
-let save=loadSave(),pack=null,queue=[],qIndex=0,current=null,locked=false;
 
-function loadSave(){try{const r=localStorage.getItem(SAVE_KEY);if(r)return JSON.parse(r);}catch(_){ }return{sealed:{},stars:0};}
-function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateRank();}
-function updateRank(){const n=Object.keys(save.sealed).length;document.getElementById('sealedLabel').textContent=n;document.getElementById('starLabel').textContent=save.stars||0;let rank=RANKS[0][1];for(const[k,name]of RANKS)if(n>=k)rank=name;document.getElementById('rankLabel').textContent=rank;}
-function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
-function show(id){['viewHub','viewMission','viewTimeline','viewComplete'].forEach(v=>{const el=document.getElementById(v);if(el)el.classList.toggle('hidden',v!==id);});}
+const CHARACTERS = [
+  {id:'roman', name:'Roman Soldier', emoji:'🛡️', blurb:'Legionary of the eternal city. Discipline restores order.'},
+  {id:'knight', name:'Medieval Knight', emoji:'⚔️', blurb:'Sworn to protect the Timeline’s honor.'},
+  {id:'queen', name:'British Queen', emoji:'👑', blurb:'Rules with wit; history is her realm.'},
+  {id:'pioneer', name:'Oregon Trail Pioneer', emoji:'🤠', blurb:'Wagon, grit, and a map of ages.'},
+  {id:'scribe', name:'Egyptian Scribe', emoji:'📜', blurb:'Ink and papyrus record every age.'}
+];
+
+const SHOP = [
+  // outfits
+  {id:'cloak_red', cat:'outfit', name:'Crimson Cloak', emoji:'🧥', price:25},
+  {id:'toga', cat:'outfit', name:'White Toga', emoji:'🥼', price:30},
+  {id:'armor', cat:'outfit', name:'Polished Armor', emoji:'🦺', price:40},
+  {id:'frontier', cat:'outfit', name:'Frontier Coat', emoji:'🧥', price:35},
+  // hats
+  {id:'laurel', cat:'hat', name:'Laurel Crown', emoji:'🌿', price:20},
+  {id:'crown', cat:'hat', name:'Royal Crown', emoji:'👑', price:45},
+  {id:'helm', cat:'hat', name:'Knight’s Helm', emoji:'⛑️', price:30},
+  {id:'bonnet', cat:'hat', name:'Pioneer Bonnet', emoji:'👒', price:20},
+  // pets
+  {id:'owl', cat:'pet', name:'Wise Owl', emoji:'🦉', price:50},
+  {id:'wolf', cat:'pet', name:'Camp Wolf', emoji:'🐺', price:55},
+  {id:'cat', cat:'pet', name:'Temple Cat', emoji:'🐈', price:40},
+  {id:'horse', cat:'pet', name:'Travel Horse', emoji:'🐴', price:60},
+  // gear (weapons / tools — cosmetic)
+  {id:'gladius', cat:'gear', name:'Training Gladius', emoji:'🗡️', price:35},
+  {id:'lance', cat:'gear', name:'Tournament Lance', emoji:'🗡️', price:40},
+  {id:'scroll', cat:'gear', name:'Courier Scroll', emoji:'📜', price:15},
+  {id:'compass', cat:'gear', name:'Brass Compass', emoji:'🧭', price:25}
+];
+
+const PACKS = [
+  {id:'mixed', name:'Full Timeline Run', meta:'Clue missions across all eras', type:'clue', filter:()=>true},
+  {id:'ancient', name:'Ancient World', meta:'Clue pack · early history', type:'clue', filter:e=>e.era==='Ancient'},
+  {id:'classical', name:'Classical World', meta:'Clue pack · Greece, Rome, Church', type:'clue', filter:e=>e.era==='Classical'},
+  {id:'medieval', name:'Medieval World', meta:'Clue pack · wider Middle Ages', type:'clue', filter:e=>e.era==='Medieval'},
+  {id:'earlymod', name:'Renaissance & Exploration', meta:'Clue pack · reform & oceans', type:'clue', filter:e=>e.era==='Renaissance'||e.era==='Exploration'},
+  {id:'modern', name:'Modern World', meta:'Clue pack · revolutions to now', type:'clue', filter:e=>e.era==='Modern'},
+  {id:'order5', name:'Order Five', meta:'Sort 5 events oldest → newest · big coin bonus', type:'sort'},
+  {id:'review', name:'Review Sealed', meta:'Clue pack from sealed events', type:'clue', filter:e=>!!save.sealed[e.id]}
+];
+
+const RANKS = [[0,'Apprentice Courier'],[12,'Timeline Runner'],[30,'Era Scout'],[60,'Chronicle Keeper'],[100,'Master Courier']];
+const SAVE_KEY = 'timeCourierSaveV6';
+
+let save = loadSave();
+let pack = null, queue = [], qIndex = 0, current = null, locked = false;
+let selectedCharId = save.character || null;
+let sortItems = [];
+let musicOn = false, audioCtx = null, musicNodes = [];
+
+function defaultSave() {
+  return { sealed:{}, stars:0, coins:0, character:null, owned:[], equipped:{outfit:null,hat:null,pet:null,gear:null} };
+}
+function loadSave() {
+  try {
+    const r = localStorage.getItem(SAVE_KEY);
+    if (r) {
+      const s = JSON.parse(r);
+      return Object.assign(defaultSave(), s);
+    }
+  } catch(_) {}
+  return defaultSave();
+}
+function persist() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  updateHUD();
+}
+function addCoins(n) {
+  save.coins = (save.coins || 0) + n;
+  persist();
+}
+function updateHUD() {
+  const n = Object.keys(save.sealed).length;
+  document.getElementById('sealedLabel').textContent = n;
+  document.getElementById('starLabel').textContent = save.stars || 0;
+  document.getElementById('coinLabel').textContent = save.coins || 0;
+  let rank = RANKS[0][1];
+  for (const [k, name] of RANKS) if (n >= k) rank = name;
+  document.getElementById('rankLabel').textContent = rank;
+  const ch = CHARACTERS.find(c => c.id === save.character);
+  const chip = document.getElementById('charChip');
+  if (ch) {
+    chip.style.display = '';
+    document.getElementById('charEmoji').textContent = avatarEmoji();
+    document.getElementById('charName').textContent = ch.name;
+  } else chip.style.display = 'none';
+  const hubAv = document.getElementById('hubAvatar');
+  const hubName = document.getElementById('hubCharName');
+  const hubGear = document.getElementById('hubGear');
+  if (hubAv && ch) {
+    hubAv.textContent = avatarEmoji();
+    hubName.textContent = ch.name;
+    const parts = [];
+    for (const cat of ['outfit','hat','pet','gear']) {
+      const id = save.equipped && save.equipped[cat];
+      if (id) {
+        const item = SHOP.find(s => s.id === id);
+        if (item) parts.push(item.emoji + ' ' + item.name);
+      }
+    }
+    hubGear.textContent = parts.length ? parts.join(' · ') : 'No extras equipped — visit the Shop';
+  }
+}
+function avatarEmoji() {
+  const ch = CHARACTERS.find(c => c.id === save.character);
+  let base = ch ? ch.emoji : '📘';
+  // Prefer equipped hat/pet flash on avatar when present
+  if (save.equipped && save.equipped.hat) {
+    const h = SHOP.find(s => s.id === save.equipped.hat);
+    if (h) return h.emoji;
+  }
+  if (save.equipped && save.equipped.pet) {
+    const p = SHOP.find(s => s.id === save.equipped.pet);
+    if (p) return base + p.emoji;
+  }
+  return base;
+}
+function shuffle(a) {
+  const x = a.slice();
+  for (let i = x.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+}
+function show(id) {
+  ['viewChar','viewHub','viewHowto','viewShop','viewMission','viewSort','viewTimeline','viewComplete'].forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.classList.toggle('hidden', v !== id);
+  });
+}
 function rangesOverlap(a,b){return a.yearStart<=b.yearEnd&&b.yearStart<=a.yearEnd;}
 function clearlyBefore(a,b){return a.yearEnd < b.yearStart;}
 function clearlyAfter(a,b){return a.yearStart > b.yearEnd;}
 
-function renderHub(){
-updateRank();
-const grid=document.getElementById('modeGrid');grid.innerHTML='';
-PACKS.forEach(p=>{
-const pool=EVENTS.filter(p.filter);
-if(p.id==='review'&&pool.length<2)return;
-const btn=document.createElement('button');btn.type='button';btn.className='mode-card';
-btn.innerHTML=`<div class="name">${p.name}</div><div class="meta">${p.meta}<br/>${pool.length} events</div>`;
-btn.addEventListener('click',()=>startPack(p));grid.appendChild(btn);
+/* -------- Music (soft procedural ambient) -------- */
+function startMusic() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const master = audioCtx.createGain();
+    master.gain.value = 0.04;
+    master.connect(audioCtx.destination);
+    // two slow detuned pads
+    [174.61, 220.00].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.value = 0.5;
+      const lfo = audioCtx.createOscillator();
+      const lg = audioCtx.createGain();
+      lfo.frequency.value = 0.05 + i * 0.03;
+      lg.gain.value = 0.15;
+      lfo.connect(lg);
+      lg.connect(g.gain);
+      osc.connect(g);
+      g.connect(master);
+      osc.start();
+      lfo.start();
+      musicNodes.push(osc, lfo);
+    });
+    musicOn = true;
+    document.getElementById('musicBtn').textContent = 'Music: On';
+  } catch(e) {
+    document.getElementById('musicBtn').textContent = 'Music: N/A';
+  }
+}
+function stopMusic() {
+  musicNodes.forEach(n => { try { n.stop(); } catch(_){} });
+  musicNodes = [];
+  if (audioCtx) { try { audioCtx.close(); } catch(_){} }
+  audioCtx = null;
+  musicOn = false;
+  document.getElementById('musicBtn').textContent = 'Music: Off';
+}
+document.getElementById('musicBtn').addEventListener('click', () => {
+  if (musicOn) stopMusic(); else startMusic();
 });
-show('viewHub');
-}
-function startPack(p){
-pack=p;let pool=shuffle(EVENTS.filter(p.filter));
-if(p.id!=='review')pool=pool.filter(e=>!save.sealed[e.id]).concat(pool.filter(e=>save.sealed[e.id]));
-queue=pool.slice(0,Math.min(8,pool.length));qIndex=0;
-if(!queue.length){alert('Not enough events in this pack yet.');return;}
-startMission();
-}
-function startMission(){
-if(qIndex>=queue.length){
-document.getElementById('completeTitle').textContent='Mission pack complete';
-document.getElementById('completeBody').textContent=`Finished ${queue.length} missions · ${save.stars} stars · ${Object.keys(save.sealed).length} sealed`;
-show('viewComplete');return;
-}
-current=queue[qIndex];locked=false;
-document.getElementById('missionMeta').textContent=`${pack.name} · Mission ${qIndex+1} of ${queue.length}`;
-document.getElementById('missionTitle').textContent='Clue from the Archives';
-document.getElementById('missionClue').textContent='“'+current.clue+'”';
-const dots=document.getElementById('missionDots');dots.innerHTML='';
-for(let i=0;i<queue.length;i++){const s=document.createElement('span');if(i<qIndex)s.className='done';if(i===qIndex)s.className='current';dots.appendChild(s);}
-const sameEra=EVENTS.filter(e=>e.id!==current.id&&e.era===current.era);
-const pool=sameEra.length>=3?sameEra:EVENTS.filter(e=>e.id!==current.id);
-const opts=shuffle([current,...shuffle(pool).slice(0,3)]);
-const box=document.getElementById('choices');box.innerHTML='';
-document.getElementById('chooseFeedback').textContent='';document.getElementById('chooseFeedback').className='feedback';
-document.getElementById('stepContinue').classList.add('hidden');
-opts.forEach(ev=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=ev.title;b.addEventListener('click',()=>onChoose(ev,b));box.appendChild(b);});
-document.getElementById('stepChoose').classList.remove('hidden');
-document.getElementById('stepOrder').classList.add('hidden');
-document.getElementById('stepMap').classList.add('hidden');
-document.getElementById('stepStory').classList.add('hidden');
-show('viewMission');
-}
-function showContinue(label, fn){
-const row=document.getElementById('stepContinue');
-row.classList.remove('hidden');
-const btn=document.getElementById('continueBtn');
-btn.textContent=label;
-btn.onclick=()=>{row.classList.add('hidden');fn();};
-}
-function onChoose(ev,btn){
-if(locked)return;locked=true;
-const buttons=[...document.getElementById('choices').children];buttons.forEach(b=>{b.disabled=true;});
-const fb=document.getElementById('chooseFeedback');
-if(ev.id===current.id){btn.classList.add('correct');fb.textContent='Correct — '+current.title+'. Continue when you are ready.';fb.className='feedback good';save.stars=(save.stars||0)+1;persist();}
-else{btn.classList.add('wrong');const right=buttons.find(b=>b.textContent===current.title);if(right)right.classList.add('correct');fb.textContent='Not quite. It was: '+current.title+'. Continue when ready.';fb.className='feedback bad';}
-showContinue('Continue to placement',()=>showOrderStep());
-}
-function pickAnchors(event){
-const same=EVENTS.filter(e=>e.id!==event.id&&e.era===event.era);
-const pool=(same.length>=3?same:EVENTS.filter(e=>e.id!==event.id)).slice();
-const earlier=pool.filter(e=>clearlyBefore(e,event)).sort((a,b)=>b.yearEnd-a.yearEnd);
-const later=pool.filter(e=>clearlyAfter(e,event)).sort((a,b)=>a.yearStart-b.yearStart);
-const overlapping=pool.filter(e=>rangesOverlap(e,event));
-let anchors=[];
-if(earlier.length)anchors.push(earlier[0]);
-if(later.length)anchors.push(later[0]);
-if(earlier.length>1)anchors.push(earlier[1]);
-else if(later.length>1)anchors.push(later[1]);
-else if(overlapping.length)anchors.push(overlapping[0]);
-const rest=shuffle(pool.filter(e=>!anchors.includes(e)));
-while(anchors.length<3&&rest.length)anchors.push(rest.pop());
-return anchors.slice(0,3).sort((a,b)=>a.yearStart-b.yearStart);
-}
-function showOrderStep(){
-locked=false;
-document.getElementById('stepChoose').classList.add('hidden');
-document.getElementById('stepOrder').classList.remove('hidden');
-document.getElementById('orderFeedback').textContent='';document.getElementById('orderFeedback').className='feedback';
-document.getElementById('stepContinue').classList.add('hidden');
-const anchors=pickAnchors(current);
-const list=document.getElementById('orderList');list.innerHTML='';
-anchors.forEach(a=>{
-const row=document.createElement('div');row.className='order-item';
-const ov=rangesOverlap(a,current)?' · overlaps in time':'';
-row.innerHTML=`<div class="date">${a.yearLabel}</div><div class="card">${a.title}<div class="muted" style="font-size:0.72rem;margin-top:2px">${a.era}${ov}</div></div>`;
-list.appendChild(row);
-});
-const ordered=[...anchors].sort((a,b)=>a.yearStart-b.yearStart);
-const positions=[];
-positions.push({label:`Clearly before ${ordered[0].title}`,ok:clearlyBefore(current,ordered[0])});
-for(let i=0;i<ordered.length-1;i++){
-  const L=ordered[i],R=ordered[i+1];
-  positions.push({label:`Between ${L.title} & ${R.title}`,ok:clearlyAfter(current,L)&&clearlyBefore(current,R)});
-}
-positions.push({label:`Clearly after ${ordered[ordered.length-1].title}`,ok:clearlyAfter(current,ordered[ordered.length-1])});
-ordered.filter(a=>rangesOverlap(a,current)).forEach(a=>{
-  positions.push({label:`Overlaps in time with ${a.title}`,ok:true});
-});
-if(!positions.some(p=>p.ok)){
-  if(clearlyBefore(current,ordered[0]))positions[0].ok=true;
-  else if(clearlyAfter(current,ordered[ordered.length-1]))positions[ordered.length].ok=true;
-  else positions[Math.min(1,positions.length-1)].ok=true;
-}
-const correct=positions.filter(p=>p.ok);
-const wrong=shuffle(positions.filter(p=>!p.ok)).slice(0,Math.max(0,4-correct.length));
-const showPos=shuffle(correct.concat(wrong));
-const row=document.getElementById('insertRow');row.innerHTML='';
-showPos.forEach(pos=>{
-  const b=document.createElement('button');b.type='button';b.className='insert-btn';b.textContent=pos.label;
-  b.addEventListener('click',()=>onOrder(pos,b,showPos));row.appendChild(b);
-});
-}
-function onOrder(pos,btn,allPos){
-if(locked)return;locked=true;
-const buttons=[...document.getElementById('insertRow').children];buttons.forEach(b=>{b.disabled=true;});
-const fb=document.getElementById('orderFeedback');
-if(pos.ok){btn.classList.add('correct');fb.textContent=`Good placement. ${current.title}: ${current.yearLabel} (${current.era}).`;fb.className='feedback good';save.stars=(save.stars||0)+1;persist();}
-else{btn.classList.add('wrong');buttons.forEach((b,i)=>{if(allPos[i]&&allPos[i].ok)b.classList.add('correct');});
-fb.textContent=`${current.title} spans ${current.yearLabel}. Highlighted option(s) fit. Overlapping ranges can be concurrent worldwide.`;fb.className='feedback bad';}
-showContinue('Continue to map',()=>showMapStep());
-}
-function showMapStep(){
-locked=false;
-document.getElementById('stepOrder').classList.add('hidden');
-document.getElementById('stepMap').classList.remove('hidden');
-document.getElementById('mapFeedback').textContent='';document.getElementById('mapFeedback').className='feedback';
-document.getElementById('mapPin').classList.remove('show');
-document.getElementById('stepContinue').classList.add('hidden');
-const correct=REGIONS.find(r=>r.id===current.region)||REGIONS[0];
-const opts=shuffle([correct,...shuffle(REGIONS.filter(r=>r.id!==correct.id)).slice(0,3)]);
-const box=document.getElementById('mapRegions');box.innerHTML='';
-opts.forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r.label;b.addEventListener('click',()=>onMap(r,correct,b));box.appendChild(b);});
-}
-function onMap(chosen,correct,btn){
-if(locked)return;locked=true;
-const buttons=[...document.getElementById('mapRegions').children];buttons.forEach(b=>{b.disabled=true;});
-const fb=document.getElementById('mapFeedback');
-const pin=document.getElementById('mapPin');
-pin.style.left=correct.pin[0]+'%';pin.style.top=correct.pin[1]+'%';pin.classList.add('show');
-if(chosen.id===correct.id){btn.classList.add('correct');fb.textContent='Mapped. Continue to read the story.';fb.className='feedback good';save.stars=(save.stars||0)+1;persist();}
-else{btn.classList.add('wrong');const right=buttons.find(b=>b.textContent===correct.label);if(right)right.classList.add('correct');fb.textContent=`Best fit: ${correct.label}.`;fb.className='feedback bad';}
-if(!save.sealed[current.id]){save.sealed[current.id]=true;persist();}
-showContinue('Read the story',()=>showStory());
-}
-function showStory(){
-document.getElementById('stepMap').classList.add('hidden');
-document.getElementById('stepStory').classList.remove('hidden');
-document.getElementById('stepContinue').classList.add('hidden');
-document.getElementById('storyTitle').textContent=current.title;
-const kind=KINDS[current.kind]||'';
-document.getElementById('storyWhen').textContent=`${current.yearLabel} · ${current.era} · ${REGIONS.find(r=>r.id===current.region)?.label||''} · ${kind}`;
-document.getElementById('storyWhat').textContent=current.what;
-document.getElementById('storyWhy').textContent='Why it matters: '+current.why;
-document.getElementById('nextBtn').textContent=qIndex>=queue.length-1?'Finish pack':'Next mission';
-}
-function renderTimeline(){
-const host=document.getElementById('timelineList');
-host.innerHTML='';
-const eras=['Ancient','Classical','Medieval','Renaissance','Exploration','Modern'];
-const sorted=EVENTS.slice().sort((a,b)=>a.yearStart-b.yearStart);
-eras.forEach(era=>{
-  const group=sorted.filter(e=>e.era===era);
-  if(!group.length)return;
-  const h=document.createElement('h3');h.textContent=era;h.style.cssText='color:var(--accent2);margin:16px 0 8px;font-size:1.05rem';
-  host.appendChild(h);
-  group.forEach(e=>{
-    const div=document.createElement('div');
-    div.style.cssText='display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;font-size:0.85rem';
-    const sealed=save.sealed[e.id]?'★ ':'';
-    div.innerHTML=`<div style="color:var(--accent2)">${e.yearLabel}</div><div><strong>${sealed}${e.title}</strong><div class="muted">${e.region} · ${KINDS[e.kind]||e.kind}</div></div>`;
-    host.appendChild(div);
+
+/* -------- Character select -------- */
+function renderCharSelect() {
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = '';
+  CHARACTERS.forEach(ch => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'char-card' + (selectedCharId === ch.id ? ' selected' : '');
+    b.innerHTML = `<div class="emoji">${ch.emoji}</div><div class="name">${ch.name}</div><div class="blurb">${ch.blurb}</div>`;
+    b.addEventListener('click', () => {
+      selectedCharId = ch.id;
+      renderCharSelect();
+      document.getElementById('confirmCharBtn').disabled = false;
+    });
+    grid.appendChild(b);
   });
-});
-show('viewTimeline');
+  document.getElementById('confirmCharBtn').disabled = !selectedCharId;
+  show('viewChar');
 }
-document.getElementById('nextBtn').addEventListener('click',()=>{qIndex++;startMission();});
-document.getElementById('hubBtn').addEventListener('click',renderHub);
-document.getElementById('completeHubBtn').addEventListener('click',renderHub);
-document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('Reset all progress on this device?')){save={sealed:{},stars:0};persist();renderHub();}});
-document.getElementById('timelineBtn').addEventListener('click',renderTimeline);
-document.getElementById('timelineBackBtn').addEventListener('click',renderHub);
-renderHub();
+document.getElementById('confirmCharBtn').addEventListener('click', () => {
+  if (!selectedCharId) return;
+  save.character = selectedCharId;
+  persist();
+  renderHub();
+});
+document.getElementById('changeCharBtn').addEventListener('click', () => {
+  selectedCharId = save.character;
+  renderCharSelect();
+});
+
+/* -------- Hub -------- */
+function renderHub() {
+  if (!save.character) { renderCharSelect(); return; }
+  updateHUD();
+  const grid = document.getElementById('modeGrid');
+  grid.innerHTML = '';
+  PACKS.forEach(p => {
+    if (p.type === 'clue') {
+      const pool = EVENTS.filter(p.filter);
+      if (p.id === 'review' && pool.length < 2) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-card';
+      btn.innerHTML = `<div class="name">${p.name}</div><div class="meta">${p.meta}<br/>${pool.length} events</div>`;
+      btn.addEventListener('click', () => startPack(p));
+      grid.appendChild(btn);
+    } else if (p.type === 'sort') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-card';
+      btn.innerHTML = `<div class="name">${p.name}</div><div class="meta">${p.meta}</div>`;
+      btn.addEventListener('click', () => startSortFive());
+      grid.appendChild(btn);
+    }
+  });
+  show('viewHub');
+}
+document.getElementById('howtoBtn').addEventListener('click', () => show('viewHowto'));
+document.getElementById('howtoBackBtn').addEventListener('click', renderHub);
+
+/* -------- Shop -------- */
+let shopCat = 'outfit';
+function renderShop() {
+  document.getElementById('shopCoins').textContent = save.coins || 0;
+  const tabs = document.getElementById('shopTabs');
+  tabs.innerHTML = '';
+  ['outfit','hat','pet','gear'].forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = shopCat === cat ? 'active' : 'secondary';
+    b.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+    b.addEventListener('click', () => { shopCat = cat; renderShop(); });
+    tabs.appendChild(b);
+  });
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  SHOP.filter(s => s.cat === shopCat).forEach(item => {
+    const owned = (save.owned || []).includes(item.id);
+    const equipped = save.equipped && save.equipped[item.cat] === item.id;
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+    div.innerHTML = `<div class="emoji">${item.emoji}</div><div class="name">${item.name}</div><div class="price">${owned ? (equipped ? 'Equipped' : 'Owned — tap to equip') : item.price + ' coins'}</div>`;
+    div.style.cursor = 'pointer';
+    div.addEventListener('click', () => {
+      if (!owned) {
+        if ((save.coins || 0) < item.price) { alert('Not enough coins. Complete missions to earn more!'); return; }
+        save.coins -= item.price;
+        save.owned = save.owned || [];
+        save.owned.push(item.id);
+        save.equipped = save.equipped || {};
+        save.equipped[item.cat] = item.id;
+        persist();
+        renderShop();
+      } else {
+        save.equipped = save.equipped || {};
+        if (save.equipped[item.cat] === item.id) save.equipped[item.cat] = null;
+        else save.equipped[item.cat] = item.id;
+        persist();
+        renderShop();
+      }
+    });
+    grid.appendChild(div);
+  });
+  show('viewShop');
+}
+document.getElementById('shopBtn').addEventListener('click', renderShop);
+document.getElementById('shopBackBtn').addEventListener('click', renderHub);
+
+/* -------- Clue packs -------- */
+function startPack(p) {
+  pack = p;
+  let pool = shuffle(EVENTS.filter(p.filter));
+  if (p.id !== 'review') pool = pool.filter(e => !save.sealed[e.id]).concat(pool.filter(e => save.sealed[e.id]));
+  queue = pool.slice(0, Math.min(8, pool.length));
+  qIndex = 0;
+  if (!queue.length) { alert('Not enough events in this pack yet.'); return; }
+  startMission();
+}
+function startMission() {
+  if (qIndex >= queue.length) {
+    document.getElementById('completeTitle').textContent = 'Pack complete!';
+    document.getElementById('completeBody').textContent =
+      `Finished ${queue.length} missions · ${save.coins} coins · ${Object.keys(save.sealed).length} sealed. Visit the Shop to spend coins!`;
+    show('viewComplete');
+    return;
+  }
+  current = queue[qIndex];
+  locked = false;
+  document.getElementById('missionMeta').textContent = `${pack.name} · Mission ${qIndex + 1} of ${queue.length}`;
+  document.getElementById('missionTitle').textContent = 'Clue from the Archives';
+  document.getElementById('missionClue').textContent = '“' + current.clue + '”';
+  const dots = document.getElementById('missionDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < queue.length; i++) {
+    const s = document.createElement('span');
+    if (i < qIndex) s.className = 'done';
+    if (i === qIndex) s.className = 'current';
+    dots.appendChild(s);
+  }
+  const sameEra = EVENTS.filter(e => e.id !== current.id && e.era === current.era);
+  const pool = sameEra.length >= 3 ? sameEra : EVENTS.filter(e => e.id !== current.id);
+  const opts = shuffle([current, ...shuffle(pool).slice(0, 3)]);
+  const box = document.getElementById('choices');
+  box.innerHTML = '';
+  document.getElementById('chooseFeedback').textContent = '';
+  document.getElementById('chooseFeedback').className = 'feedback';
+  document.getElementById('stepContinue').classList.add('hidden');
+  opts.forEach(ev => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'choice'; b.textContent = ev.title;
+    b.addEventListener('click', () => onChoose(ev, b));
+    box.appendChild(b);
+  });
+  document.getElementById('stepChoose').classList.remove('hidden');
+  document.getElementById('stepOrder').classList.add('hidden');
+  document.getElementById('stepMap').classList.add('hidden');
+  document.getElementById('stepStory').classList.add('hidden');
+  show('viewMission');
+}
+function showContinue(label, fn) {
+  const row = document.getElementById('stepContinue');
+  row.classList.remove('hidden');
+  const btn = document.getElementById('continueBtn');
+  btn.textContent = label;
+  btn.onclick = () => { row.classList.add('hidden'); fn(); };
+}
+function onChoose(ev, btn) {
+  if (locked) return;
+  locked = true;
+  const buttons = [...document.getElementById('choices').children];
+  buttons.forEach(b => { b.disabled = true; });
+  const fb = document.getElementById('chooseFeedback');
+  if (ev.id === current.id) {
+    btn.classList.add('correct');
+    fb.textContent = 'Correct! +5 coins. Continue when ready.';
+    fb.className = 'feedback good';
+    save.stars = (save.stars || 0) + 1;
+    addCoins(5);
+  } else {
+    btn.classList.add('wrong');
+    const right = buttons.find(b => b.textContent === current.title);
+    if (right) right.classList.add('correct');
+    fb.textContent = 'Not quite. It was: ' + current.title + '. +2 coins for learning — continue.';
+    fb.className = 'feedback bad';
+    addCoins(2);
+  }
+  showContinue('Continue to placement', () => showOrderStep());
+}
+function pickAnchors(event) {
+  const same = EVENTS.filter(e => e.id !== event.id && e.era === event.era);
+  const pool = (same.length >= 3 ? same : EVENTS.filter(e => e.id !== event.id)).slice();
+  const earlier = pool.filter(e => clearlyBefore(e, event)).sort((a,b) => b.yearEnd - a.yearEnd);
+  const later = pool.filter(e => clearlyAfter(e, event)).sort((a,b) => a.yearStart - b.yearStart);
+  const overlapping = pool.filter(e => rangesOverlap(e, event));
+  let anchors = [];
+  if (earlier.length) anchors.push(earlier[0]);
+  if (later.length) anchors.push(later[0]);
+  if (earlier.length > 1) anchors.push(earlier[1]);
+  else if (later.length > 1) anchors.push(later[1]);
+  else if (overlapping.length) anchors.push(overlapping[0]);
+  const rest = shuffle(pool.filter(e => !anchors.includes(e)));
+  while (anchors.length < 3 && rest.length) anchors.push(rest.pop());
+  return anchors.slice(0, 3).sort((a,b) => a.yearStart - b.yearStart);
+}
+function showOrderStep() {
+  locked = false;
+  document.getElementById('stepChoose').classList.add('hidden');
+  document.getElementById('stepOrder').classList.remove('hidden');
+  document.getElementById('orderFeedback').textContent = '';
+  document.getElementById('orderFeedback').className = 'feedback';
+  document.getElementById('stepContinue').classList.add('hidden');
+  const anchors = pickAnchors(current);
+  const list = document.getElementById('orderList');
+  list.innerHTML = '';
+  anchors.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'order-item';
+    const ov = rangesOverlap(a, current) ? ' · overlaps in time' : '';
+    row.innerHTML = `<div class="date">${a.yearLabel}</div><div class="card">${a.title}<div class="muted" style="font-size:0.72rem;margin-top:2px">${a.era}${ov}</div></div>`;
+    list.appendChild(row);
+  });
+  const ordered = [...anchors].sort((a,b) => a.yearStart - b.yearStart);
+  const positions = [];
+  positions.push({label:`Clearly before ${ordered[0].title}`, ok:clearlyBefore(current, ordered[0])});
+  for (let i = 0; i < ordered.length - 1; i++) {
+    const L = ordered[i], R = ordered[i+1];
+    positions.push({label:`Between ${L.title} & ${R.title}`, ok:clearlyAfter(current,L)&&clearlyBefore(current,R)});
+  }
+  positions.push({label:`Clearly after ${ordered[ordered.length-1].title}`, ok:clearlyAfter(current, ordered[ordered.length-1])});
+  ordered.filter(a => rangesOverlap(a, current)).forEach(a => {
+    positions.push({label:`Overlaps in time with ${a.title}`, ok:true});
+  });
+  if (!positions.some(p => p.ok)) {
+    if (clearlyBefore(current, ordered[0])) positions[0].ok = true;
+    else if (clearlyAfter(current, ordered[ordered.length-1])) positions[ordered.length].ok = true;
+    else positions[Math.min(1, positions.length-1)].ok = true;
+  }
+  const correct = positions.filter(p => p.ok);
+  const wrong = shuffle(positions.filter(p => !p.ok)).slice(0, Math.max(0, 4 - correct.length));
+  const showPos = shuffle(correct.concat(wrong));
+  const row = document.getElementById('insertRow');
+  row.innerHTML = '';
+  showPos.forEach(pos => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'insert-btn'; b.textContent = pos.label;
+    b.addEventListener('click', () => onOrder(pos, b, showPos));
+    row.appendChild(b);
+  });
+}
+function onOrder(pos, btn, allPos) {
+  if (locked) return;
+  locked = true;
+  const buttons = [...document.getElementById('insertRow').children];
+  buttons.forEach(b => { b.disabled = true; });
+  const fb = document.getElementById('orderFeedback');
+  if (pos.ok) {
+    btn.classList.add('correct');
+    fb.textContent = `Good placement. +5 coins. ${current.title}: ${current.yearLabel}.`;
+    fb.className = 'feedback good';
+    save.stars = (save.stars || 0) + 1;
+    addCoins(5);
+  } else {
+    btn.classList.add('wrong');
+    buttons.forEach((b, i) => { if (allPos[i] && allPos[i].ok) b.classList.add('correct'); });
+    fb.textContent = `${current.title} spans ${current.yearLabel}. +2 coins. Highlighted option(s) fit.`;
+    fb.className = 'feedback bad';
+    addCoins(2);
+  }
+  showContinue('Continue to map', () => showMapStep());
+}
+function showMapStep() {
+  locked = false;
+  document.getElementById('stepOrder').classList.add('hidden');
+  document.getElementById('stepMap').classList.remove('hidden');
+  document.getElementById('mapFeedback').textContent = '';
+  document.getElementById('mapFeedback').className = 'feedback';
+  document.getElementById('mapPin').classList.remove('show');
+  document.getElementById('stepContinue').classList.add('hidden');
+  const correct = REGIONS.find(r => r.id === current.region) || REGIONS[0];
+  const opts = shuffle([correct, ...shuffle(REGIONS.filter(r => r.id !== correct.id)).slice(0, 3)]);
+  const box = document.getElementById('mapRegions');
+  box.innerHTML = '';
+  opts.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = r.label;
+    b.addEventListener('click', () => onMap(r, correct, b));
+    box.appendChild(b);
+  });
+}
+function onMap(chosen, correct, btn) {
+  if (locked) return;
+  locked = true;
+  const buttons = [...document.getElementById('mapRegions').children];
+  buttons.forEach(b => { b.disabled = true; });
+  const fb = document.getElementById('mapFeedback');
+  const pin = document.getElementById('mapPin');
+  pin.style.left = correct.pin[0] + '%';
+  pin.style.top = correct.pin[1] + '%';
+  pin.classList.add('show');
+  if (chosen.id === correct.id) {
+    btn.classList.add('correct');
+    fb.textContent = 'Mapped! +5 coins. Continue to the story.';
+    fb.className = 'feedback good';
+    save.stars = (save.stars || 0) + 1;
+    addCoins(5);
+  } else {
+    btn.classList.add('wrong');
+    const right = buttons.find(b => b.textContent === correct.label);
+    if (right) right.classList.add('correct');
+    fb.textContent = `Best fit: ${correct.label}. +2 coins.`;
+    fb.className = 'feedback bad';
+    addCoins(2);
+  }
+  if (!save.sealed[current.id]) {
+    save.sealed[current.id] = true;
+    persist();
+  }
+  showContinue('Read the story', () => showStory());
+}
+function showStory() {
+  document.getElementById('stepMap').classList.add('hidden');
+  document.getElementById('stepStory').classList.remove('hidden');
+  document.getElementById('stepContinue').classList.add('hidden');
+  document.getElementById('storyTitle').textContent = current.title;
+  const kind = KINDS[current.kind] || '';
+  document.getElementById('storyWhen').textContent =
+    `${current.yearLabel} · ${current.era} · ${REGIONS.find(r => r.id === current.region)?.label || ''} · ${kind}`;
+  document.getElementById('storyWhat').textContent = current.what;
+  document.getElementById('storyWhy').textContent = 'Why it matters: ' + current.why;
+  document.getElementById('nextBtn').textContent = qIndex >= queue.length - 1 ? 'Finish pack' : 'Next mission';
+}
+
+/* -------- Order Five -------- */
+function startSortFive() {
+  const pool = shuffle(EVENTS).slice(0, 5);
+  // Ensure distinct years roughly
+  sortItems = shuffle(pool);
+  document.getElementById('sortMeta').textContent = 'Order Five · oldest at top';
+  document.getElementById('sortFeedback').textContent = '';
+  document.getElementById('sortFeedback').className = 'feedback';
+  document.getElementById('sortCheckBtn').disabled = false;
+  renderSortList();
+  show('viewSort');
+}
+function renderSortList() {
+  const ul = document.getElementById('sortList');
+  ul.innerHTML = '';
+  sortItems.forEach((ev, idx) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="num">${idx + 1}</span><span class="title">${ev.title}</span>
+      <span class="move">
+        <button type="button" class="secondary small" data-dir="up" data-i="${idx}" ${idx===0?'disabled':''}>↑</button>
+        <button type="button" class="secondary small" data-dir="down" data-i="${idx}" ${idx===sortItems.length-1?'disabled':''}>↓</button>
+      </span>`;
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      const i = parseInt(b.getAttribute('data-i'), 10);
+      const dir = b.getAttribute('data-dir');
+      const j = dir === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= sortItems.length) return;
+      [sortItems[i], sortItems[j]] = [sortItems[j], sortItems[i]];
+      renderSortList();
+    });
+  });
+}
+document.getElementById('sortCheckBtn').addEventListener('click', () => {
+  const correct = [...sortItems].sort((a,b) => a.yearStart - b.yearStart || a.yearEnd - b.yearEnd);
+  let score = 0;
+  const lis = [...document.getElementById('sortList').children];
+  sortItems.forEach((ev, i) => {
+    if (ev.id === correct[i].id) { score++; lis[i].classList.add('right'); }
+    else lis[i].classList.add('wrong');
+  });
+  // reveal dates on check
+  lis.forEach((li, i) => {
+    const t = li.querySelector('.title');
+    t.innerHTML = `${sortItems[i].title}<div class="muted" style="font-size:0.75rem">${sortItems[i].yearLabel}</div>`;
+  });
+  const fb = document.getElementById('sortFeedback');
+  if (score === 5) {
+    fb.textContent = 'Perfect order! +15 coins and +3 stars.';
+    fb.className = 'feedback good';
+    addCoins(15);
+    save.stars = (save.stars || 0) + 3;
+    persist();
+  } else {
+    fb.textContent = `${score}/5 in the right slot. +${score * 2} coins. Correct order uses the dates shown.`;
+    fb.className = 'feedback bad';
+    addCoins(score * 2);
+    save.stars = (save.stars || 0) + (score > 0 ? 1 : 0);
+    persist();
+  }
+  // seal all five as seen
+  sortItems.forEach(e => { save.sealed[e.id] = true; });
+  persist();
+  document.getElementById('sortCheckBtn').disabled = true;
+});
+document.getElementById('sortHubBtn').addEventListener('click', renderHub);
+
+/* -------- Timeline -------- */
+function renderTimeline() {
+  const host = document.getElementById('timelineList');
+  host.innerHTML = '';
+  const eras = ['Ancient','Classical','Medieval','Renaissance','Exploration','Modern'];
+  const sorted = EVENTS.slice().sort((a,b) => a.yearStart - b.yearStart);
+  eras.forEach(era => {
+    const group = sorted.filter(e => e.era === era);
+    if (!group.length) return;
+    const h = document.createElement('h3');
+    h.textContent = era;
+    h.style.cssText = 'color:var(--accent2);margin:16px 0 8px;font-size:1.05rem';
+    host.appendChild(h);
+    group.forEach(e => {
+      const div = document.createElement('div');
+      div.style.cssText = 'display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;font-size:0.85rem';
+      const sealed = save.sealed[e.id] ? '★ ' : '';
+      div.innerHTML = `<div style="color:var(--accent2)">${e.yearLabel}</div><div><strong>${sealed}${e.title}</strong><div class="muted">${e.region} · ${KINDS[e.kind]||e.kind}</div></div>`;
+      host.appendChild(div);
+    });
+  });
+  show('viewTimeline');
+}
+document.getElementById('timelineBtn').addEventListener('click', renderTimeline);
+document.getElementById('timelineBackBtn').addEventListener('click', renderHub);
+
+document.getElementById('nextBtn').addEventListener('click', () => { qIndex++; startMission(); });
+document.getElementById('hubBtn').addEventListener('click', renderHub);
+document.getElementById('completeHubBtn').addEventListener('click', renderHub);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all progress, coins, and shop items on this device?')) {
+    save = defaultSave();
+    persist();
+    selectedCharId = null;
+    renderCharSelect();
+  }
+});
+
+// Boot
+if (save.character) renderHub();
+else renderCharSelect();
