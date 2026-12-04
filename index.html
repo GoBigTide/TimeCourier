@@ -8,14 +8,14 @@
 :root{--bg:#0b1020;--surface:#141b2d;--surface2:#1c2640;--border:#3a4663;--text:#eef2ff;--muted:#a8b0c4;--accent:#f0c14b;--accent2:#7ec8ff;--good:#3dd68c;--bad:#ff7b7b;--radius:12px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45}
-.app{max-width:920px;margin:0 auto;padding:16px 14px 64px}
+.app{max-width:940px;margin:0 auto;padding:16px 14px 64px}
 header{text-align:center;margin-bottom:14px}
 header h1{font-family:Georgia,serif;font-size:1.8rem;color:var(--accent)}
 header .tag{color:var(--muted);font-size:.9rem;margin-top:4px}
-.top-bar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.82rem;color:var(--muted);align-items:center}
+.top-bar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:.8rem;color:var(--muted);align-items:center}
 .top-bar strong{color:var(--accent)}
-.char-chip{display:none;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px 4px 6px;color:var(--text)}
-.char-chip .mini-avatar{width:28px;height:28px}
+.char-chip{display:none;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 4px;color:var(--text)}
+.char-chip .mini-avatar{width:26px;height:32px}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
 .panel h2{font-size:1.15rem;color:var(--accent2);margin-bottom:10px;font-family:Georgia,serif}
 .muted{color:var(--muted);font-size:.88rem}
@@ -28,20 +28,23 @@ button.secondary{background:var(--surface2);color:var(--text);border:1px solid v
 button.small{padding:6px 10px;font-size:.78rem}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .hidden{display:none!important}
+.help-tip{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.35}
+.stat-explain{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.stat-explain div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:.8rem}
+.stat-explain strong{color:var(--accent);display:block;margin-bottom:3px}
 
-/* Paper-doll avatar */
-.avatar-stage{position:relative;width:120px;height:150px;margin:0 auto}
-.avatar-stage.large{width:160px;height:200px}
+.avatar-stage{position:relative;width:130px;height:170px;margin:0 auto}
+.avatar-stage.large{width:170px;height:220px}
 .avatar-stage svg{width:100%;height:100%;display:block;overflow:visible}
-.avatar-with-pet{display:flex;align-items:flex-end;justify-content:center;gap:4px}
-.pet-side{font-size:2rem;line-height:1;animation:petBob 2s ease-in-out infinite}
-@keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.avatar-with-pet{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.pet-side{font-size:2.2rem;line-height:1;animation:petBob 2s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+@keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 
-.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
-.char-card{background:var(--surface2);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-top:12px}
+.char-card{background:var(--surface2);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center}
 .char-card:hover{border-color:var(--accent)}
 .char-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(240,193,75,.35)}
-.char-card .name{font-weight:700;font-size:.9rem;margin:8px 0 4px;color:var(--text)}
+.char-card .name{font-weight:700;font-size:.9rem;margin:8px 0 4px}
 .char-card .blurb{font-size:.72rem;color:var(--muted);line-height:1.3}
 
 .howto ol{margin:8px 0 0 1.25em;font-size:.9rem}
@@ -51,7 +54,7 @@ button.small{padding:6px 10px;font-size:.78rem}
 .mode-card{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;text-align:left}
 .mode-card:hover{border-color:var(--accent)}
 .mode-card.featured{border-color:var(--accent2);background:#1a2a44}
-.mode-card .name{font-weight:700;font-size:.95rem;margin-bottom:4px;color:var(--text)}
+.mode-card .name{font-weight:700;font-size:.95rem;margin-bottom:4px}
 .mode-card .meta{font-size:.78rem;color:var(--muted)}
 .shop-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .shop-tabs button{padding:7px 12px;font-size:.8rem;background:var(--surface2);color:var(--text);border:1px solid var(--border)}
@@ -59,7 +62,7 @@ button.small{padding:6px 10px;font-size:.78rem}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .shop-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;color:var(--text)}
 .shop-item .emoji{font-size:1.6rem}
-.shop-item .name{font-weight:600;font-size:.85rem;margin:4px 0;color:var(--text)}
+.shop-item .name{font-weight:600;font-size:.85rem;margin:4px 0}
 .shop-item .price{color:var(--accent);font-size:.8rem}
 .shop-item.owned{border-color:var(--good)}
 .shop-item.equipped{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
@@ -73,30 +76,33 @@ button.small{padding:6px 10px;font-size:.78rem}
 .order-list{display:flex;flex-direction:column;gap:6px}
 .order-item{display:grid;grid-template-columns:72px 1fr;gap:8px}
 .order-item .date{font-size:.7rem;color:var(--accent2);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 4px;text-align:center;display:flex;align-items:center;justify-content:center}
-.order-item .card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.88rem;color:var(--text)}
+.order-item .card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.88rem}
 .insert-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .insert-btn{flex:1;min-width:130px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:.78rem;font-weight:500;padding:10px 8px}
 .insert-btn.correct{border-color:var(--good);background:rgba(61,214,140,.15)}
 .insert-btn.wrong{border-color:var(--bad);background:rgba(255,123,123,.12)}
 .sort-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:12px 0}
-.sort-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text)}
+.sort-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
 .sort-list li .num{color:var(--accent);font-weight:700;min-width:1.5em}
 .sort-list li .move{display:flex;flex-direction:column;gap:4px}
 .sort-list li .move button{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:4px 8px;font-size:.75rem}
 .sort-list li.right{border-color:var(--good)}
 .sort-list li.wrong{border-color:var(--bad)}
-.map-wrap{position:relative;width:100%;max-width:560px;margin:12px auto;aspect-ratio:2/1;background:#071018;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.map-wrap{position:relative;width:100%;max-width:640px;margin:12px auto;aspect-ratio:2/1;background:#0a1628;border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .map-wrap svg{width:100%;height:100%;display:block}
 .map-regions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .map-regions button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:.8rem;padding:8px 12px}
 .map-regions button.correct{border-color:var(--good);background:rgba(61,214,140,.15)}
 .map-regions button.wrong{border-color:var(--bad);background:rgba(255,123,123,.12)}
-.map-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;pointer-events:none}
+.map-pin{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #fff;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 0 4px rgba(240,193,75,.35);z-index:2}
 .map-pin.show{opacity:1}
-.story-box{background:var(--surface2);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:8px;color:var(--text)}
+.story-box{background:var(--surface2);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:8px}
 .story-box h3{color:var(--accent);font-size:1.05rem;margin-bottom:4px;font-family:Georgia,serif}
 .story-box .when{font-size:.8rem;color:var(--accent2);margin-bottom:8px}
 .story-box .why{color:var(--good);font-size:.9rem}
+.courier-story{background:linear-gradient(135deg,#1a2840,#243050);border:1px solid var(--accent2);border-radius:10px;padding:14px 16px;margin-top:12px}
+.courier-story h3{color:var(--accent2);font-size:1rem;margin-bottom:6px;font-family:Georgia,serif}
+.courier-story p{font-size:.92rem;line-height:1.45}
 .feedback{font-size:.9rem;margin:8px 0;min-height:1.3em}
 .feedback.good{color:var(--good)}
 .feedback.bad{color:var(--bad)}
@@ -111,32 +117,15 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
 .era-def{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
 .era-def div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:.72rem;color:var(--muted)}
 .era-def strong{display:block;color:var(--accent);font-size:.78rem}
-
-/* Falling gold coins */
 .coin-layer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.gold-coin{
-  position:absolute;width:28px;height:28px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #ffe566, #f0c14b 45%, #c49212 100%);
-  border:2px solid #fff3a0;box-shadow:0 0 10px rgba(240,193,75,.8), inset 0 -3px 0 rgba(0,0,0,.15);
-  animation:coinFall 1.1s ease-in forwards;
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#7a5a00;
-}
+.gold-coin{position:absolute;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe566,#f0c14b 45%,#c49212 100%);border:2px solid #fff3a0;box-shadow:0 0 10px rgba(240,193,75,.8);animation:coinFall 1.1s ease-in forwards;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#7a5a00}
 .gold-coin::after{content:"$"}
-@keyframes coinFall{
-  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
-  70%{opacity:1}
-  100%{transform:translateY(110vh) rotate(400deg);opacity:0}
-}
-.coin-burst-text{
-  position:absolute;font-size:1.4rem;font-weight:800;color:var(--accent);
-  text-shadow:0 0 12px rgba(240,193,75,.9);animation:burstUp .9s ease-out forwards;
-}
-@keyframes burstUp{
-  0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}
-  100%{opacity:0;transform:translate(-50%,-120%) scale(1.3)}
-}
+@keyframes coinFall{0%{transform:translateY(-20px) rotate(0);opacity:1}70%{opacity:1}100%{transform:translateY(110vh) rotate(400deg);opacity:0}}
+.coin-burst-text{position:absolute;font-size:1.4rem;font-weight:800;color:var(--accent);text-shadow:0 0 12px rgba(240,193,75,.9);animation:burstUp .9s ease-out forwards}
+@keyframes burstUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-120%) scale(1.3)}}
 #coinLabel.pulse{display:inline-block;animation:pulse .4s ease}
 @keyframes pulse{50%{transform:scale(1.35);color:#fff}}
+.streak-badge{display:inline-block;background:#2a1a00;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.75rem;margin-left:8px}
 </style>
 </head>
 <body>
@@ -149,28 +138,28 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
     <span class="char-chip" id="charChip"><span class="mini-avatar" id="charMini"></span><span id="charName">-</span></span>
     <span>Rank: <strong id="rankLabel">-</strong></span>
     <span>Coins: <strong id="coinLabel">0</strong></span>
-    <span>Stars: <strong id="starLabel">0</strong></span>
-    <span>Sealed: <strong id="sealedLabel">0</strong></span>
+    <span title="Score points from correct answers">Stars: <strong id="starLabel">0</strong></span>
+    <span title="Events you have successfully restored">Learned: <strong id="sealedLabel">0</strong></span>
+    <span id="streakWrap" class="hidden">Streak: <strong id="streakLabel">0</strong></span>
   </div>
 </header>
 
 <section id="viewChar">
   <div class="panel">
     <h2>The Timeline is broken</h2>
-    <p class="story-lead">Across the ages, famous moments have slipped out of place. You are a <strong>Time Courier</strong> - chosen to put history back in order. Earn <strong>gold coins</strong> for smart answers, spend them on clothes and gear, and rise from Apprentice to Master Courier.</p>
+    <p class="story-lead">A fracture runs through history. Names, places, and centuries have slipped out of order. You are a <strong>Time Courier</strong> - one of the few who can walk the ages, gather what was lost, and seal each moment back onto the Timeline.</p>
     <p class="muted">Choose your courier:</p>
     <div class="char-grid" id="charGrid"></div>
-    <div class="actions">
-      <button type="button" id="confirmCharBtn" disabled>Enter the Timeline</button>
-    </div>
+    <div class="actions"><button type="button" id="confirmCharBtn" disabled>Enter the Timeline</button></div>
   </div>
   <div class="panel howto">
-    <h2>How you play and earn coins</h2>
+    <h2>How you play</h2>
     <ol>
-      <li><strong>Clue missions:</strong> Riddle, identify, place, map, story.</li>
-      <li><strong>Order Five:</strong> Sort five events oldest to newest. Scoring cares about relative order, not only exact slots.</li>
-      <li><strong>Coins:</strong> <span class="coins">+5</span> per correct step, up to <span class="coins">+15</span> on Order Five. Watch the gold drop!</li>
-      <li><strong>Shop:</strong> Clothes go on your courier, gear is held, pets stand beside you.</li>
+      <li><strong>Clue missions:</strong> Solve riddles, place events, pin them on the world map, then read the true story.</li>
+      <li><strong>Order Five:</strong> Sort five events oldest to newest. Relative order matters.</li>
+      <li><strong>Coins:</strong> Gold drops when you earn them. Spend in the Shop for clothes, gear, and pets.</li>
+      <li><strong>Learned events:</strong> Each event you restore is "sealed." Your <strong>rank</strong> rises as you seal more.</li>
+      <li><strong>Stars:</strong> Skill points from correct answers - a running score of how sharp your courier has been.</li>
     </ol>
   </div>
 </section>
@@ -180,12 +169,17 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
     <div class="avatar-panel">
       <div id="hubAvatarStage"></div>
       <div>
-        <div><strong id="hubCharName">Courier</strong></div>
+        <div><strong id="hubCharName">Courier</strong> <span id="hubStreak" class="streak-badge hidden"></span></div>
         <div class="avatar-gear" id="hubGear">Visit the Shop to equip items</div>
       </div>
     </div>
     <h2>Mission board</h2>
-    <p class="story-lead">The archives are open. Follow clues, or try <strong>Order Five</strong> for a big coin bonus.</p>
+    <p class="story-lead">The archives hum with half-remembered centuries. Choose your path, Courier.</p>
+    <div class="stat-explain">
+      <div><strong>Learned (sealed)</strong>Events you restored. Filling this list raises your rank from Apprentice toward Master Courier.</div>
+      <div><strong>Stars</strong>Points for correct answers. They track skill; rank is driven by how many events you have learned.</div>
+      <div><strong>Coins</strong>Spend in the Shop. Clothes wear on your body, gear is held, pets walk beside you.</div>
+    </div>
     <div class="era-def">
       <div><strong>Ancient</strong>to ~500 BC</div>
       <div><strong>Classical</strong>~500 BC - AD 500</div>
@@ -211,11 +205,12 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
 <section id="viewHowto" class="hidden">
   <div class="panel howto">
     <h2>How to play</h2>
-    <p class="story-lead">Restore the Timeline. Earn gold. Outfit your courier.</p>
+    <p class="story-lead">Restore the Timeline. Earn gold. Grow in rank as you seal events.</p>
     <ol>
       <li><strong>Clue packs:</strong> Riddle - identify - place - map - story.</li>
-      <li><strong>Order Five:</strong> Relative order matters (a mostly-right sequence scores better than a total scramble).</li>
-      <li><strong>Coins:</strong> Gold coins fall when you earn them. Spend them in the Shop.</li>
+      <li><strong>Order Five:</strong> Relative order scoring; play another without returning to the board.</li>
+      <li><strong>Learned vs stars:</strong> Learned events = your collection and rank. Stars = score for accuracy.</li>
+      <li>Three correct answers in a row unlock a courier story beat.</li>
     </ol>
     <div class="actions"><button type="button" id="howtoBackBtn">Back</button></div>
   </div>
@@ -226,7 +221,7 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
     <h2>Courier shop</h2>
     <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       <div id="shopAvatarStage"></div>
-      <p class="muted">Coins: <strong id="shopCoins" style="color:var(--accent)">0</strong><br/>Clothes wear on your body. Gear is held. Pets stand beside you.</p>
+      <p class="muted">Coins: <strong id="shopCoins" style="color:var(--accent)">0</strong><br/>Clothes change what you wear. Gear is held in hand. Pets stand beside you.</p>
     </div>
     <div class="shop-tabs" id="shopTabs"></div>
     <div class="shop-grid" id="shopGrid"></div>
@@ -239,7 +234,7 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
     <div class="muted" id="missionMeta">Mission</div>
     <div class="progress-dots" id="missionDots"></div>
     <h2 id="missionTitle">Clue</h2>
-    <p id="missionClue" style="font-size:1.05rem;margin-top:4px;color:var(--text)"></p>
+    <p id="missionClue" style="font-size:1.05rem;margin-top:4px"></p>
     <div id="stepChoose">
       <p class="muted" style="margin-top:12px">What event is this?</p>
       <div class="choices" id="choices"></div>
@@ -254,25 +249,9 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
       <div class="feedback" id="orderFeedback"></div>
     </div>
     <div id="stepMap" class="hidden">
-      <p class="muted">Which region fits best?</p>
+      <p class="muted">Which region fits best on the world map?</p>
       <div class="map-wrap">
-        <svg viewBox="0 0 1000 500" aria-hidden="true">
-          <rect width="1000" height="500" fill="#071018"/>
-          <path fill="#1a4a32" d="M80 80 C120 60 160 70 180 110 C200 160 190 220 170 280 C150 340 140 400 160 450 C130 460 90 420 70 360 C50 280 40 200 55 140 C60 110 70 90 80 80Z"/>
-          <path fill="#1a4a32" d="M180 280 C220 300 240 360 230 420 C210 460 170 470 150 440 C140 400 150 340 170 280Z"/>
-          <path fill="#1a3a55" d="M480 90 C520 70 560 80 580 110 C600 140 590 170 560 180 C530 190 500 180 480 160 C460 130 460 110 480 90Z"/>
-          <path fill="#3a3520" d="M500 200 C560 190 600 220 610 280 C620 350 600 410 560 440 C520 460 480 430 470 370 C460 300 470 230 500 200Z"/>
-          <path fill="#3a2450" d="M620 80 C720 50 820 70 880 120 C920 160 930 220 900 270 C860 320 780 330 720 300 C680 280 650 240 640 190 C630 140 640 100 620 80Z"/>
-          <path fill="#1a3a3a" d="M820 360 C880 350 940 380 950 420 C940 460 880 470 840 450 C800 430 800 380 820 360Z"/>
-          <g fill="#9aa8bc" font-size="22" font-family="system-ui,sans-serif" text-anchor="middle">
-            <text x="130" y="200">Americas</text>
-            <text x="530" y="130">Europe</text>
-            <text x="540" y="320">Africa</text>
-            <text x="640" y="245">Near East</text>
-            <text x="780" y="180">Asia</text>
-            <text x="880" y="420">Oceania</text>
-          </g>
-        </svg>
+        <svg viewBox="0 0 1000 500" id="worldMapSvg" aria-hidden="true"></svg>
         <div class="map-pin" id="mapPin"></div>
       </div>
       <div class="map-regions" id="mapRegions"></div>
@@ -288,6 +267,10 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
         <p id="storyWhat"></p>
         <p class="why" id="storyWhy"></p>
       </div>
+      <div id="courierStory" class="courier-story hidden">
+        <h3 id="courierStoryTitle">Courier log</h3>
+        <p id="courierStoryBody"></p>
+      </div>
       <div class="actions">
         <button type="button" id="nextBtn">Next mission</button>
         <button type="button" class="secondary" id="hubBtn">Mission board</button>
@@ -300,11 +283,12 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
   <div class="panel">
     <div class="muted" id="sortMeta">Order Five</div>
     <h2>Put these in order</h2>
-    <p class="muted">Oldest at the top, newest at the bottom. Relative order matters - a sequence that is mostly right scores better than a total scramble.</p>
+    <p class="muted">Oldest at top. Relative order matters - a mostly-right sequence scores better than a scramble.</p>
     <ul class="sort-list" id="sortList"></ul>
     <div class="feedback" id="sortFeedback"></div>
     <div class="actions">
       <button type="button" id="sortCheckBtn">Check order</button>
+      <button type="button" id="sortAgainBtn" class="hidden">Another Order Five</button>
       <button type="button" class="secondary" id="sortHubBtn">Mission board</button>
     </div>
   </div>
@@ -313,7 +297,7 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
 <section id="viewTimeline" class="hidden">
   <div class="panel">
     <h2>Timeline</h2>
-    <p class="muted">All events by era. * = sealed</p>
+    <p class="muted">All events by era. * = learned (sealed)</p>
     <div id="timelineList"></div>
     <div class="actions"><button type="button" class="secondary" id="timelineBackBtn">Back</button></div>
   </div>
