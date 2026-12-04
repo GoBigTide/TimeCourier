@@ -1545,13 +1545,13 @@
     "yearStart": 1947,
     "yearEnd": 1991,
     "year": 1969,
-    "yearLabel": "c. AD 1947–1991",
+    "yearLabel": "AD 1947–1991",
     "region": "global",
     "era": "Modern",
     "kind": "turning",
     "clue": "Two superpowers rival without full direct war—for decades.",
-    "what": "US–Soviet rivalry shapes alliances, proxy wars, and nuclear fear.",
-    "why": "Organizing conflict of the late twentieth century."
+    "what": "A long rivalry between the United States and the Soviet Union (and their allies) shaped world politics from the late 1940s until the USSR ended. It began around 1947 and ran through crises, arms races, and proxy conflicts.",
+    "why": "Framed much of the later twentieth century. Events like the founding of modern Israel (1948) happened during this era, not before it ended."
   },
   {
     "id": "israel-1948",
@@ -1564,8 +1564,8 @@
     "era": "Modern",
     "kind": "turning",
     "clue": "After catastrophe in Europe, a Jewish state is declared in the ancient land.",
-    "what": "Israel declares independence; wars with neighbors follow.",
-    "why": "Central event in modern Middle Eastern history."
+    "what": "The modern State of Israel was declared in May 1948, in the early years of the Cold War era.",
+    "why": "A major turning point in Middle Eastern and Jewish history, unfolding during the wider Cold War period (1947–1991)."
   },
   {
     "id": "mao",
