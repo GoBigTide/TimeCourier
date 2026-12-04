@@ -12,55 +12,45 @@ const REGIONS = [
 const KINDS = {turning:'Turning point', people:'People / civilization', tech:'Science / culture / tech'};
 
 const CHARACTERS = [
-  {id:'roman', name:'Roman Soldier', emoji:'🛡️', blurb:'Legionary of the eternal city.'},
-  {id:'knight', name:'Medieval Knight', emoji:'⚔️', blurb:'Sworn to protect the Timeline.'},
-  {id:'queen', name:'British Queen', emoji:'👑', blurb:'Rules with wit; history is her realm.'},
-  {id:'pioneer', name:'Oregon Trail Pioneer', emoji:'🤠', blurb:'Wagon, grit, and a map of ages.'},
-  {id:'scribe', name:'Egyptian Scribe', emoji:'📜', blurb:'Ink and papyrus record every age.'}
+  {id:'roman', name:'Roman Soldier', skin:'#e0b090', hair:'#3b2a1a', outfit:'#8b1e1e', accent:'#c0c0c0', blurb:'Legionary of the eternal city.'},
+  {id:'knight', name:'Medieval Knight', skin:'#e8c4a8', hair:'#2a2a2a', outfit:'#5a6470', accent:'#b0b8c0', blurb:'Sworn to protect the Timeline.'},
+  {id:'queen', name:'British Queen', skin:'#f0d0b8', hair:'#c8a020', outfit:'#4a2080', accent:'#e8d060', blurb:'Rules with wit; history is her realm.'},
+  {id:'pioneer', name:'Oregon Trail Pioneer', skin:'#d8a878', hair:'#6b3a1a', outfit:'#6b4a2a', accent:'#c4a574', blurb:'Wagon, grit, and a map of ages.'},
+  {id:'scribe', name:'Egyptian Scribe', skin:'#c9956c', hair:'#1a1a1a', outfit:'#e8d5a0', accent:'#2a6a8a', blurb:'Ink and papyrus record every age.'}
 ];
 
 const SHOP = [
-  {id:'cloak_red', cat:'outfit', name:'Crimson Cloak', emoji:'🧥', price:25},
-  {id:'toga', cat:'outfit', name:'White Toga', emoji:'🥼', price:30},
-  {id:'armor', cat:'outfit', name:'Polished Armor', emoji:'🦺', price:40},
-  {id:'frontier', cat:'outfit', name:'Frontier Coat', emoji:'🧥', price:35},
-  {id:'laurel', cat:'hat', name:'Laurel Crown', emoji:'🌿', price:20},
-  {id:'crown', cat:'hat', name:'Royal Crown', emoji:'👑', price:45},
-  {id:'helm', cat:'hat', name:'Knight Helm', emoji:'⛑️', price:30},
-  {id:'bonnet', cat:'hat', name:'Pioneer Bonnet', emoji:'👒', price:20},
+  {id:'cloak_red', cat:'outfit', name:'Crimson Cloak', emoji:'🧥', price:25, color:'#b01030'},
+  {id:'toga', cat:'outfit', name:'White Toga', emoji:'🥼', price:30, color:'#f0e8d8'},
+  {id:'armor', cat:'outfit', name:'Polished Armor', emoji:'🦺', price:40, color:'#9aa3ad'},
+  {id:'frontier', cat:'outfit', name:'Frontier Coat', emoji:'🧥', price:35, color:'#5c3a1e'},
+  {id:'laurel', cat:'hat', name:'Laurel Crown', emoji:'🌿', price:20, kind:'laurel'},
+  {id:'crown', cat:'hat', name:'Royal Crown', emoji:'👑', price:45, kind:'crown'},
+  {id:'helm', cat:'hat', name:'Knight Helm', emoji:'⛑️', price:30, kind:'helm'},
+  {id:'bonnet', cat:'hat', name:'Pioneer Bonnet', emoji:'👒', price:20, kind:'bonnet'},
   {id:'owl', cat:'pet', name:'Wise Owl', emoji:'🦉', price:50},
   {id:'wolf', cat:'pet', name:'Camp Wolf', emoji:'🐺', price:55},
   {id:'cat', cat:'pet', name:'Temple Cat', emoji:'🐈', price:40},
   {id:'horse', cat:'pet', name:'Travel Horse', emoji:'🐴', price:60},
-  {id:'gladius', cat:'gear', name:'Training Gladius', emoji:'🗡️', price:35},
-  {id:'lance', cat:'gear', name:'Tournament Lance', emoji:'🗡️', price:40},
-  {id:'scroll', cat:'gear', name:'Courier Scroll', emoji:'📜', price:15},
-  {id:'compass', cat:'gear', name:'Brass Compass', emoji:'🧭', price:25}
+  {id:'gladius', cat:'gear', name:'Training Gladius', emoji:'🗡️', price:35, kind:'sword'},
+  {id:'lance', cat:'gear', name:'Tournament Lance', emoji:'🗡️', price:40, kind:'lance'},
+  {id:'scroll', cat:'gear', name:'Courier Scroll', emoji:'📜', price:15, kind:'scroll'},
+  {id:'compass', cat:'gear', name:'Brass Compass', emoji:'🧭', price:25, kind:'compass'}
 ];
 
 const RANKS = [[0,'Apprentice Courier'],[12,'Timeline Runner'],[30,'Era Scout'],[60,'Chronicle Keeper'],[100,'Master Courier']];
-const SAVE_KEY = 'timeCourierSaveV7';
+const SAVE_KEY = 'timeCourierSaveV8';
 
 function defaultSave() {
-  return {
-    sealed: {},
-    stars: 0,
-    coins: 0,
-    character: null,
-    owned: [],
-    equipped: { outfit: null, hat: null, pet: null, gear: null }
-  };
+  return { sealed:{}, stars:0, coins:0, character:null, owned:[], equipped:{outfit:null,hat:null,pet:null,gear:null} };
 }
-
 function loadSave() {
   try {
     var r = localStorage.getItem(SAVE_KEY);
     if (r) {
       var s = JSON.parse(r);
       var d = defaultSave();
-      for (var k in d) {
-        if (s[k] === undefined) s[k] = d[k];
-      }
+      for (var k in d) if (s[k] === undefined) s[k] = d[k];
       if (!s.equipped) s.equipped = d.equipped;
       if (!s.owned) s.owned = [];
       return s;
@@ -70,53 +60,72 @@ function loadSave() {
 }
 
 var save = loadSave();
-var pack = null;
-var queue = [];
-var qIndex = 0;
-var current = null;
-var locked = false;
+var pack = null, queue = [], qIndex = 0, current = null, locked = false;
 var selectedCharId = save.character || null;
 var sortItems = [];
 var shopCat = 'outfit';
 var musicOn = false;
 var audioCtx = null;
+var musicTimer = null;
 var musicNodes = [];
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
 
 function persist() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   updateHUD();
 }
 
+/* ---- Coins: falling gold + sound ---- */
 function playCoinSound() {
-  try {
-    var ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (!audioCtx) audioCtx = ctx;
-    if (ctx.state === 'suspended') ctx.resume();
-    var t0 = ctx.currentTime;
+  var ctx = ensureAudio();
+  if (!ctx) return;
+  var t0 = ctx.currentTime;
+  // two-note coin ding
+  [0, 0.09].forEach(function (off, idx) {
     var osc = ctx.createOscillator();
     var g = ctx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(988, t0);
-    osc.frequency.setValueAtTime(1319, t0 + 0.08);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.15, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + 0.22);
-  } catch (e) {}
+    osc.frequency.value = idx === 0 ? 988 : 1319;
+    g.gain.setValueAtTime(0.0001, t0 + off);
+    g.gain.exponentialRampToValueAtTime(0.18, t0 + off + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.18);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0 + off);
+    osc.stop(t0 + off + 0.2);
+  });
 }
 
-function showCoinToast(amount) {
+function showCoinDrop(amount) {
   var layer = document.getElementById('coinLayer');
-  var el = document.createElement('div');
-  el.className = 'coin-float';
-  el.textContent = '+' + amount + ' coins';
-  el.style.left = (40 + Math.random() * 20) + '%';
-  el.style.top = (45 + Math.random() * 15) + '%';
-  layer.appendChild(el);
-  setTimeout(function () { el.remove(); }, 1000);
+  var n = Math.min(12, Math.max(3, amount));
+  for (var i = 0; i < n; i++) {
+    (function (i) {
+      setTimeout(function () {
+        var c = document.createElement('div');
+        c.className = 'gold-coin';
+        c.style.left = (10 + Math.random() * 80) + '%';
+        c.style.top = (-5 - Math.random() * 10) + '%';
+        c.style.animationDuration = (0.9 + Math.random() * 0.5) + 's';
+        layer.appendChild(c);
+        setTimeout(function () { c.remove(); }, 1400);
+      }, i * 60);
+    })(i);
+  }
+  var burst = document.createElement('div');
+  burst.className = 'coin-burst-text';
+  burst.textContent = '+' + amount + ' coins';
+  burst.style.left = '50%';
+  burst.style.top = '40%';
+  layer.appendChild(burst);
+  setTimeout(function () { burst.remove(); }, 900);
+
   var lab = document.getElementById('coinLabel');
   lab.classList.remove('pulse');
   void lab.offsetWidth;
@@ -125,10 +134,105 @@ function showCoinToast(amount) {
 }
 
 function addCoins(n) {
-  if (!n) return;
+  if (!n || n <= 0) return;
   save.coins = (save.coins || 0) + n;
   persist();
-  showCoinToast(n);
+  showCoinDrop(n);
+}
+
+/* ---- Paper-doll SVG avatar ---- */
+function getChar() {
+  for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === save.character) return CHARACTERS[i];
+  return null;
+}
+function getEquippedItem(cat) {
+  var id = save.equipped && save.equipped[cat];
+  if (!id) return null;
+  for (var i = 0; i < SHOP.length; i++) if (SHOP[i].id === id) return SHOP[i];
+  return null;
+}
+
+function buildAvatarSVG(ch, opts) {
+  opts = opts || {};
+  var outfitItem = getEquippedItem('outfit');
+  var hatItem = getEquippedItem('hat');
+  var gearItem = getEquippedItem('gear');
+  var bodyColor = outfitItem ? outfitItem.color : ch.outfit;
+  var skin = ch.skin;
+  var hair = ch.hair;
+  var accent = ch.accent;
+
+  var hatSvg = '';
+  if (hatItem) {
+    if (hatItem.kind === 'crown') {
+      hatSvg = '<path d="M30 28 L36 18 L42 26 L48 16 L54 26 L60 18 L66 28 Z" fill="#e8d060" stroke="#b8940a" stroke-width="1"/>';
+    } else if (hatItem.kind === 'laurel') {
+      hatSvg = '<path d="M32 30 Q28 22 34 18" fill="none" stroke="#3a8a2a" stroke-width="3"/><path d="M64 30 Q68 22 62 18" fill="none" stroke="#3a8a2a" stroke-width="3"/>';
+    } else if (hatItem.kind === 'helm') {
+      hatSvg = '<path d="M34 20 Q48 12 62 20 L62 34 Q48 38 34 34 Z" fill="#9aa3ad" stroke="#5a6470"/><rect x="44" y="12" width="8" height="10" fill="#c0c8d0"/>';
+    } else if (hatItem.kind === 'bonnet') {
+      hatSvg = '<ellipse cx="48" cy="26" rx="20" ry="10" fill="#e8dcc8" stroke="#a09080"/><path d="M28 28 Q48 40 68 28" fill="#e8dcc8"/>';
+    }
+  } else {
+    // default hair
+    hatSvg = '<ellipse cx="48" cy="26" rx="16" ry="12" fill="' + hair + '"/>';
+  }
+
+  var gearSvg = '';
+  if (gearItem) {
+    if (gearItem.kind === 'sword' || gearItem.kind === 'lance') {
+      gearSvg = '<rect x="72" y="55" width="4" height="40" fill="#c0c8d0" transform="rotate(-25 74 75)"/>' +
+        '<rect x="68" y="52" width="12" height="4" fill="#8a7030"/>';
+    } else if (gearItem.kind === 'scroll') {
+      gearSvg = '<rect x="70" y="70" width="14" height="18" rx="2" fill="#f0e6c8" stroke="#a09060"/>';
+    } else if (gearItem.kind === 'compass') {
+      gearSvg = '<circle cx="78" cy="78" r="8" fill="#c4a040" stroke="#8a7020"/><circle cx="78" cy="78" r="3" fill="#204080"/>';
+    }
+  }
+
+  var svg = '<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">' +
+    // legs
+    '<rect x="38" y="95" width="8" height="22" rx="3" fill="' + skin + '"/>' +
+    '<rect x="54" y="95" width="8" height="22" rx="3" fill="' + skin + '"/>' +
+    // boots
+    '<rect x="36" y="114" width="12" height="6" rx="2" fill="#3a2a1a"/>' +
+    '<rect x="52" y="114" width="12" height="6" rx="2" fill="#3a2a1a"/>' +
+    // body / outfit
+    '<path d="M34 48 L34 96 Q48 102 64 96 L64 48 Q48 44 34 48 Z" fill="' + bodyColor + '"/>' +
+    // belt
+    '<rect x="34" y="72" width="30" height="5" fill="' + accent + '"/>' +
+    // arms
+    '<rect x="22" y="52" width="12" height="28" rx="5" fill="' + skin + '"/>' +
+    '<rect x="66" y="52" width="12" height="28" rx="5" fill="' + skin + '"/>' +
+    // head
+    '<circle cx="48" cy="34" r="16" fill="' + skin + '"/>' +
+    // eyes
+    '<circle cx="42" cy="34" r="2" fill="#222"/><circle cx="54" cy="34" r="2" fill="#222"/>' +
+    // smile
+    '<path d="M42 42 Q48 46 54 42" fill="none" stroke="#222" stroke-width="1.5"/>' +
+    hatSvg + gearSvg +
+    '</svg>';
+  return svg;
+}
+
+function renderAvatarInto(container, large) {
+  if (!container) return;
+  var ch = getChar();
+  if (!ch) {
+    // preview selected during character pick
+    if (selectedCharId) {
+      for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === selectedCharId) ch = CHARACTERS[i];
+    }
+  }
+  if (!ch) { container.innerHTML = ''; return; }
+
+  var pet = getEquippedItem('pet');
+  var sizeClass = large ? ' large' : '';
+  var html = '<div class="avatar-with-pet">' +
+    '<div class="avatar-stage' + sizeClass + '">' + buildAvatarSVG(ch) + '</div>';
+  if (pet) html += '<div class="pet-side" title="' + pet.name + '">' + pet.emoji + '</div>';
+  html += '</div>';
+  container.innerHTML = html;
 }
 
 function updateHUD() {
@@ -137,52 +241,30 @@ function updateHUD() {
   document.getElementById('starLabel').textContent = save.stars || 0;
   document.getElementById('coinLabel').textContent = save.coins || 0;
   var rank = RANKS[0][1];
-  for (var i = 0; i < RANKS.length; i++) {
-    if (n >= RANKS[i][0]) rank = RANKS[i][1];
-  }
+  for (var i = 0; i < RANKS.length; i++) if (n >= RANKS[i][0]) rank = RANKS[i][1];
   document.getElementById('rankLabel').textContent = rank;
-  var ch = null;
-  for (var i = 0; i < CHARACTERS.length; i++) {
-    if (CHARACTERS[i].id === save.character) ch = CHARACTERS[i];
-  }
+
+  var ch = getChar();
   var chip = document.getElementById('charChip');
   if (ch) {
     chip.style.display = 'inline-flex';
-    document.getElementById('charEmoji').textContent = avatarEmoji();
     document.getElementById('charName').textContent = ch.name;
+    var mini = document.getElementById('charMini');
+    mini.innerHTML = buildAvatarSVG(ch);
   } else {
     chip.style.display = 'none';
   }
-  var hubAv = document.getElementById('hubAvatar');
-  if (hubAv && ch) {
-    hubAv.textContent = avatarEmoji();
+
+  renderAvatarInto(document.getElementById('hubAvatarStage'), true);
+  if (ch) {
     document.getElementById('hubCharName').textContent = ch.name;
     var parts = [];
-    var cats = ['outfit', 'hat', 'pet', 'gear'];
-    for (var c = 0; c < cats.length; c++) {
-      var id = save.equipped && save.equipped[cats[c]];
-      if (id) {
-        for (var s = 0; s < SHOP.length; s++) {
-          if (SHOP[s].id === id) parts.push(SHOP[s].emoji + ' ' + SHOP[s].name);
-        }
-      }
-    }
+    ['outfit','hat','pet','gear'].forEach(function (cat) {
+      var it = getEquippedItem(cat);
+      if (it) parts.push(it.emoji + ' ' + it.name);
+    });
     document.getElementById('hubGear').textContent = parts.length ? parts.join(' | ') : 'Visit the Shop to equip items';
   }
-}
-
-function avatarEmoji() {
-  var ch = null;
-  for (var i = 0; i < CHARACTERS.length; i++) {
-    if (CHARACTERS[i].id === save.character) ch = CHARACTERS[i];
-  }
-  var base = ch ? ch.emoji : '?';
-  if (save.equipped && save.equipped.hat) {
-    for (var s = 0; s < SHOP.length; s++) {
-      if (SHOP[s].id === save.equipped.hat) return SHOP[s].emoji;
-    }
-  }
-  return base;
 }
 
 function shuffle(a) {
@@ -193,92 +275,112 @@ function shuffle(a) {
   }
   return x;
 }
-
 function show(id) {
-  var views = ['viewChar','viewHub','viewHowto','viewShop','viewMission','viewSort','viewTimeline','viewComplete'];
-  for (var i = 0; i < views.length; i++) {
-    var el = document.getElementById(views[i]);
-    if (el) {
-      if (views[i] === id) el.classList.remove('hidden');
-      else el.classList.add('hidden');
-    }
-  }
+  ['viewChar','viewHub','viewHowto','viewShop','viewMission','viewSort','viewTimeline','viewComplete'].forEach(function (v) {
+    var el = document.getElementById(v);
+    if (el) el.classList.toggle('hidden', v !== id);
+  });
 }
+function rangesOverlap(a,b){ return a.yearStart<=b.yearEnd && b.yearStart<=a.yearEnd; }
+function clearlyBefore(a,b){ return a.yearEnd < b.yearStart; }
+function clearlyAfter(a,b){ return a.yearStart > b.yearEnd; }
 
-function rangesOverlap(a, b) { return a.yearStart <= b.yearEnd && b.yearStart <= a.yearEnd; }
-function clearlyBefore(a, b) { return a.yearEnd < b.yearStart; }
-function clearlyAfter(a, b) { return a.yearStart > b.yearEnd; }
+/* ---- Chiptune-style game music ---- */
+var MELODY = [
+  // simple major-key adventure motif (MIDI note numbers, 16th-ish steps)
+  60,60,67,67,69,69,67,0, 65,65,64,64,62,62,60,0,
+  67,67,65,65,64,64,62,0, 67,67,65,65,64,64,62,0,
+  60,60,67,67,69,69,67,0, 65,65,64,64,62,62,60,0
+];
+function noteFreq(n) { return n <= 0 ? 0 : 440 * Math.pow(2, (n - 69) / 12); }
 
-/* Music */
 function startMusic() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (musicNodes.length) return;
-    var master = audioCtx.createGain();
-    master.gain.value = 0.05;
-    master.connect(audioCtx.destination);
-    var freqs = [174.61, 220.0];
-    for (var i = 0; i < freqs.length; i++) {
+  var ctx = ensureAudio();
+  if (!ctx) {
+    document.getElementById('musicBtn').textContent = 'Music: N/A';
+    return;
+  }
+  stopMusic(true);
+  musicOn = true;
+  document.getElementById('musicBtn').textContent = 'Music: On';
+
+  var step = 0;
+  var tempo = 0.18;
+  function tick() {
+    if (!musicOn || !audioCtx) return;
+    var n = MELODY[step % MELODY.length];
+    step++;
+    if (n > 0) {
       var osc = audioCtx.createOscillator();
       var g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freqs[i];
-      g.gain.value = 0.45;
-      var lfo = audioCtx.createOscillator();
-      var lg = audioCtx.createGain();
-      lfo.frequency.value = 0.06 + i * 0.03;
-      lg.gain.value = 0.12;
-      lfo.connect(lg);
-      lg.connect(g.gain);
-      osc.connect(g);
-      g.connect(master);
-      osc.start();
-      lfo.start();
-      musicNodes.push(osc, lfo);
+      osc.type = 'square';
+      osc.frequency.value = noteFreq(n);
+      var t0 = audioCtx.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + tempo * 0.9);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + tempo);
     }
-    musicOn = true;
-    document.getElementById('musicBtn').textContent = 'Music: On';
-  } catch (e) {
-    document.getElementById('musicBtn').textContent = 'Music: N/A';
+    // soft bass pulse every 4 steps
+    if (step % 4 === 0) {
+      var bass = audioCtx.createOscillator();
+      var bg = audioCtx.createGain();
+      bass.type = 'triangle';
+      bass.frequency.value = noteFreq(36);
+      var t1 = audioCtx.currentTime;
+      bg.gain.setValueAtTime(0.0001, t1);
+      bg.gain.exponentialRampToValueAtTime(0.06, t1 + 0.01);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t1 + tempo * 2);
+      bass.connect(bg); bg.connect(audioCtx.destination);
+      bass.start(t1); bass.stop(t1 + tempo * 2);
+    }
+    musicTimer = setTimeout(tick, tempo * 1000);
   }
+  tick();
 }
-function stopMusic() {
-  for (var i = 0; i < musicNodes.length; i++) {
-    try { musicNodes[i].stop(); } catch (e) {}
-  }
-  musicNodes = [];
+function stopMusic(silent) {
   musicOn = false;
-  document.getElementById('musicBtn').textContent = 'Music: Off';
+  if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+  if (!silent) document.getElementById('musicBtn').textContent = 'Music: Off';
 }
 document.getElementById('musicBtn').addEventListener('click', function () {
+  ensureAudio();
   if (musicOn) stopMusic();
   else startMusic();
 });
 
-/* Character */
+/* Character select */
 function renderCharSelect() {
   var grid = document.getElementById('charGrid');
   grid.innerHTML = '';
-  for (var i = 0; i < CHARACTERS.length; i++) {
-    (function (ch) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'char-card' + (selectedCharId === ch.id ? ' selected' : '');
-      b.innerHTML = '<div class="emoji">' + ch.emoji + '</div><div class="name">' + ch.name + '</div><div class="blurb">' + ch.blurb + '</div>';
-      b.addEventListener('click', function () {
-        selectedCharId = ch.id;
-        renderCharSelect();
-        document.getElementById('confirmCharBtn').disabled = false;
-      });
-      grid.appendChild(b);
-    })(CHARACTERS[i]);
-  }
+  CHARACTERS.forEach(function (ch) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'char-card' + (selectedCharId === ch.id ? ' selected' : '');
+    // temporary equip none for preview of base look
+    var prevChar = save.character;
+    var prevEq = save.equipped;
+    save.character = ch.id;
+    save.equipped = {outfit:null,hat:null,pet:null,gear:null};
+    var svg = buildAvatarSVG(ch);
+    save.character = prevChar;
+    save.equipped = prevEq;
+    b.innerHTML = '<div class="avatar-stage" style="width:100px;height:125px;margin:0 auto">' + svg + '</div>' +
+      '<div class="name">' + ch.name + '</div><div class="blurb">' + ch.blurb + '</div>';
+    b.addEventListener('click', function () {
+      selectedCharId = ch.id;
+      renderCharSelect();
+      document.getElementById('confirmCharBtn').disabled = false;
+    });
+    grid.appendChild(b);
+  });
   document.getElementById('confirmCharBtn').disabled = !selectedCharId;
   show('viewChar');
 }
 document.getElementById('confirmCharBtn').addEventListener('click', function () {
   if (!selectedCharId) return;
+  ensureAudio(); // unlock audio on explicit user gesture
   save.character = selectedCharId;
   persist();
   renderHub();
@@ -290,19 +392,15 @@ document.getElementById('changeCharBtn').addEventListener('click', function () {
 
 /* Hub */
 function renderHub() {
-  if (!save.character) {
-    renderCharSelect();
-    return;
-  }
+  if (!save.character) { renderCharSelect(); return; }
   updateHUD();
   var grid = document.getElementById('modeGrid');
   grid.innerHTML = '';
 
-  // Order Five featured first
   var orderBtn = document.createElement('button');
   orderBtn.type = 'button';
   orderBtn.className = 'mode-card featured';
-  orderBtn.innerHTML = '<div class="name">Order Five</div><div class="meta">Sort 5 events oldest to newest. Perfect run = +15 coins!</div>';
+  orderBtn.innerHTML = '<div class="name">Order Five</div><div class="meta">Sort 5 events oldest to newest. Relative order scoring. Up to +15 coins!</div>';
   orderBtn.addEventListener('click', startSortFive);
   grid.appendChild(orderBtn);
 
@@ -315,19 +413,16 @@ function renderHub() {
     {id:'modern', name:'Modern World', meta:'Clue pack - revolutions to now', filter: function (e) { return e.era === 'Modern'; }},
     {id:'review', name:'Review Sealed', meta:'Clue pack from sealed events', filter: function (e) { return !!save.sealed[e.id]; }}
   ];
-
-  for (var p = 0; p < packs.length; p++) {
-    (function (packDef) {
-      var pool = EVENTS.filter(packDef.filter);
-      if (packDef.id === 'review' && pool.length < 2) return;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mode-card';
-      btn.innerHTML = '<div class="name">' + packDef.name + '</div><div class="meta">' + packDef.meta + '<br/>' + pool.length + ' events</div>';
-      btn.addEventListener('click', function () { startPack(packDef); });
-      grid.appendChild(btn);
-    })(packs[p]);
-  }
+  packs.forEach(function (packDef) {
+    var pool = EVENTS.filter(packDef.filter);
+    if (packDef.id === 'review' && pool.length < 2) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mode-card';
+    btn.innerHTML = '<div class="name">' + packDef.name + '</div><div class="meta">' + packDef.meta + '<br/>' + pool.length + ' events</div>';
+    btn.addEventListener('click', function () { startPack(packDef); });
+    grid.appendChild(btn);
+  });
   show('viewHub');
 }
 document.getElementById('howtoBtn').addEventListener('click', function () { show('viewHowto'); });
@@ -336,82 +431,67 @@ document.getElementById('howtoBackBtn').addEventListener('click', renderHub);
 /* Shop */
 function renderShop() {
   document.getElementById('shopCoins').textContent = save.coins || 0;
+  renderAvatarInto(document.getElementById('shopAvatarStage'), true);
   var tabs = document.getElementById('shopTabs');
   tabs.innerHTML = '';
-  var cats = ['outfit', 'hat', 'pet', 'gear'];
-  for (var i = 0; i < cats.length; i++) {
-    (function (cat) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = shopCat === cat ? 'active' : '';
-      b.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
-      b.addEventListener('click', function () { shopCat = cat; renderShop(); });
-      tabs.appendChild(b);
-    })(cats[i]);
-  }
+  ['outfit','hat','pet','gear'].forEach(function (cat) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = shopCat === cat ? 'active' : '';
+    b.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+    b.addEventListener('click', function () { shopCat = cat; renderShop(); });
+    tabs.appendChild(b);
+  });
   var grid = document.getElementById('shopGrid');
   grid.innerHTML = '';
-  for (var s = 0; s < SHOP.length; s++) {
-    if (SHOP[s].cat !== shopCat) continue;
-    (function (item) {
-      var owned = (save.owned || []).indexOf(item.id) >= 0;
-      var equipped = save.equipped && save.equipped[item.cat] === item.id;
-      var div = document.createElement('div');
-      div.className = 'shop-item' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
-      var priceText = owned ? (equipped ? 'Equipped - tap to unequip' : 'Owned - tap to equip') : (item.price + ' coins');
-      div.innerHTML = '<div class="emoji">' + item.emoji + '</div><div class="name">' + item.name + '</div><div class="price">' + priceText + '</div>';
-      div.addEventListener('click', function () {
-        if (!owned) {
-          if ((save.coins || 0) < item.price) {
-            alert('Not enough coins. Complete missions to earn more!');
-            return;
-          }
-          save.coins -= item.price;
-          if (!save.owned) save.owned = [];
-          save.owned.push(item.id);
-          if (!save.equipped) save.equipped = {};
-          save.equipped[item.cat] = item.id;
-          persist();
-          renderShop();
-        } else {
-          if (!save.equipped) save.equipped = {};
-          if (save.equipped[item.cat] === item.id) save.equipped[item.cat] = null;
-          else save.equipped[item.cat] = item.id;
-          persist();
-          renderShop();
-        }
-      });
-      grid.appendChild(div);
-    })(SHOP[s]);
-  }
+  SHOP.filter(function (s) { return s.cat === shopCat; }).forEach(function (item) {
+    var owned = (save.owned || []).indexOf(item.id) >= 0;
+    var equipped = save.equipped && save.equipped[item.cat] === item.id;
+    var div = document.createElement('div');
+    div.className = 'shop-item' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+    var priceText = owned ? (equipped ? 'Equipped' : 'Owned - equip') : (item.price + ' coins');
+    div.innerHTML = '<div class="emoji">' + item.emoji + '</div><div class="name">' + item.name + '</div><div class="price">' + priceText + '</div>';
+    div.addEventListener('click', function () {
+      if (!owned) {
+        if ((save.coins || 0) < item.price) { alert('Not enough coins!'); return; }
+        save.coins -= item.price;
+        save.owned = save.owned || [];
+        save.owned.push(item.id);
+        save.equipped = save.equipped || {};
+        save.equipped[item.cat] = item.id;
+        persist();
+        renderShop();
+      } else {
+        save.equipped = save.equipped || {};
+        if (save.equipped[item.cat] === item.id) save.equipped[item.cat] = null;
+        else save.equipped[item.cat] = item.id;
+        persist();
+        renderShop();
+      }
+    });
+    grid.appendChild(div);
+  });
   show('viewShop');
 }
 document.getElementById('shopBtn').addEventListener('click', renderShop);
 document.getElementById('shopBackBtn').addEventListener('click', renderHub);
 
-/* Clue packs */
+/* Clue missions */
 function startPack(packDef) {
   pack = packDef;
   var pool = shuffle(EVENTS.filter(packDef.filter));
   if (packDef.id !== 'review') {
-    var un = pool.filter(function (e) { return !save.sealed[e.id]; });
-    var se = pool.filter(function (e) { return !!save.sealed[e.id]; });
-    pool = un.concat(se);
+    pool = pool.filter(function (e) { return !save.sealed[e.id]; }).concat(pool.filter(function (e) { return !!save.sealed[e.id]; }));
   }
   queue = pool.slice(0, Math.min(8, pool.length));
   qIndex = 0;
-  if (!queue.length) {
-    alert('Not enough events in this pack yet.');
-    return;
-  }
+  if (!queue.length) { alert('Not enough events yet.'); return; }
   startMission();
 }
-
 function startMission() {
   if (qIndex >= queue.length) {
     document.getElementById('completeTitle').textContent = 'Pack complete!';
-    document.getElementById('completeBody').textContent =
-      'Finished ' + queue.length + ' missions. You have ' + save.coins + ' coins. Visit the Shop!';
+    document.getElementById('completeBody').textContent = 'Finished ' + queue.length + ' missions. Coins: ' + save.coins + '. Visit the Shop!';
     show('viewComplete');
     return;
   }
@@ -436,34 +516,25 @@ function startMission() {
   document.getElementById('chooseFeedback').textContent = '';
   document.getElementById('chooseFeedback').className = 'feedback';
   document.getElementById('stepContinue').classList.add('hidden');
-  for (var o = 0; o < opts.length; o++) {
-    (function (ev) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'choice';
-      b.textContent = ev.title;
-      b.addEventListener('click', function () { onChoose(ev, b); });
-      box.appendChild(b);
-    })(opts[o]);
-  }
+  opts.forEach(function (ev) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'choice'; b.textContent = ev.title;
+    b.addEventListener('click', function () { onChoose(ev, b); });
+    box.appendChild(b);
+  });
   document.getElementById('stepChoose').classList.remove('hidden');
   document.getElementById('stepOrder').classList.add('hidden');
   document.getElementById('stepMap').classList.add('hidden');
   document.getElementById('stepStory').classList.add('hidden');
   show('viewMission');
 }
-
 function showContinue(label, fn) {
   var row = document.getElementById('stepContinue');
   row.classList.remove('hidden');
   var btn = document.getElementById('continueBtn');
   btn.textContent = label;
-  btn.onclick = function () {
-    row.classList.add('hidden');
-    fn();
-  };
+  btn.onclick = function () { row.classList.add('hidden'); fn(); };
 }
-
 function onChoose(ev, btn) {
   if (locked) return;
   locked = true;
@@ -472,27 +543,24 @@ function onChoose(ev, btn) {
   var fb = document.getElementById('chooseFeedback');
   if (ev.id === current.id) {
     btn.classList.add('correct');
-    fb.textContent = 'Correct! +5 coins. Continue when ready.';
+    fb.textContent = 'Correct! +5 coins.';
     fb.className = 'feedback good';
     save.stars = (save.stars || 0) + 1;
     addCoins(5);
   } else {
     btn.classList.add('wrong');
-    for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].textContent === current.title) buttons[i].classList.add('correct');
-    }
-    fb.textContent = 'Not quite. It was: ' + current.title + '. +2 coins for learning.';
+    for (var i = 0; i < buttons.length; i++) if (buttons[i].textContent === current.title) buttons[i].classList.add('correct');
+    fb.textContent = 'Not quite. It was: ' + current.title + '. +2 coins.';
     fb.className = 'feedback bad';
     addCoins(2);
   }
   showContinue('Continue to placement', showOrderStep);
 }
-
 function pickAnchors(event) {
   var same = EVENTS.filter(function (e) { return e.id !== event.id && e.era === event.era; });
   var pool = (same.length >= 3 ? same : EVENTS.filter(function (e) { return e.id !== event.id; })).slice();
-  var earlier = pool.filter(function (e) { return clearlyBefore(e, event); }).sort(function (a, b) { return b.yearEnd - a.yearEnd; });
-  var later = pool.filter(function (e) { return clearlyAfter(e, event); }).sort(function (a, b) { return a.yearStart - b.yearStart; });
+  var earlier = pool.filter(function (e) { return clearlyBefore(e, event); }).sort(function (a,b){ return b.yearEnd-a.yearEnd; });
+  var later = pool.filter(function (e) { return clearlyAfter(e, event); }).sort(function (a,b){ return a.yearStart-b.yearStart; });
   var overlapping = pool.filter(function (e) { return rangesOverlap(e, event); });
   var anchors = [];
   if (earlier.length) anchors.push(earlier[0]);
@@ -502,9 +570,8 @@ function pickAnchors(event) {
   else if (overlapping.length) anchors.push(overlapping[0]);
   var rest = shuffle(pool.filter(function (e) { return anchors.indexOf(e) < 0; }));
   while (anchors.length < 3 && rest.length) anchors.push(rest.pop());
-  return anchors.slice(0, 3).sort(function (a, b) { return a.yearStart - b.yearStart; });
+  return anchors.slice(0, 3).sort(function (a,b){ return a.yearStart-b.yearStart; });
 }
-
 function showOrderStep() {
   locked = false;
   document.getElementById('stepChoose').classList.add('hidden');
@@ -515,58 +582,43 @@ function showOrderStep() {
   var anchors = pickAnchors(current);
   var list = document.getElementById('orderList');
   list.innerHTML = '';
-  for (var i = 0; i < anchors.length; i++) {
-    var a = anchors[i];
+  anchors.forEach(function (a) {
     var row = document.createElement('div');
     row.className = 'order-item';
-    var ov = rangesOverlap(a, current) ? ' - overlaps in time' : '';
+    var ov = rangesOverlap(a, current) ? ' - overlaps' : '';
     row.innerHTML = '<div class="date">' + a.yearLabel + '</div><div class="card">' + a.title +
       '<div class="muted" style="font-size:0.72rem;margin-top:2px">' + a.era + ov + '</div></div>';
     list.appendChild(row);
-  }
-  var ordered = anchors.slice().sort(function (a, b) { return a.yearStart - b.yearStart; });
+  });
+  var ordered = anchors.slice().sort(function (a,b){ return a.yearStart-b.yearStart; });
   var positions = [];
   positions.push({ label: 'Clearly before ' + ordered[0].title, ok: clearlyBefore(current, ordered[0]) });
   for (var i = 0; i < ordered.length - 1; i++) {
-    var L = ordered[i], R = ordered[i + 1];
-    positions.push({
-      label: 'Between ' + L.title + ' and ' + R.title,
-      ok: clearlyAfter(current, L) && clearlyBefore(current, R)
-    });
+    var L = ordered[i], R = ordered[i+1];
+    positions.push({ label: 'Between ' + L.title + ' and ' + R.title, ok: clearlyAfter(current,L) && clearlyBefore(current,R) });
   }
-  positions.push({
-    label: 'Clearly after ' + ordered[ordered.length - 1].title,
-    ok: clearlyAfter(current, ordered[ordered.length - 1])
+  positions.push({ label: 'Clearly after ' + ordered[ordered.length-1].title, ok: clearlyAfter(current, ordered[ordered.length-1]) });
+  ordered.forEach(function (a) {
+    if (rangesOverlap(a, current)) positions.push({ label: 'Overlaps with ' + a.title, ok: true });
   });
-  for (var i = 0; i < ordered.length; i++) {
-    if (rangesOverlap(ordered[i], current)) {
-      positions.push({ label: 'Overlaps in time with ' + ordered[i].title, ok: true });
-    }
-  }
-  var anyOk = false;
-  for (var i = 0; i < positions.length; i++) if (positions[i].ok) anyOk = true;
+  var anyOk = positions.some(function (p) { return p.ok; });
   if (!anyOk) {
     if (clearlyBefore(current, ordered[0])) positions[0].ok = true;
-    else if (clearlyAfter(current, ordered[ordered.length - 1])) positions[ordered.length].ok = true;
-    else positions[Math.min(1, positions.length - 1)].ok = true;
+    else if (clearlyAfter(current, ordered[ordered.length-1])) positions[ordered.length].ok = true;
+    else positions[Math.min(1, positions.length-1)].ok = true;
   }
   var correct = positions.filter(function (p) { return p.ok; });
-  var wrong = shuffle(positions.filter(function (p) { return !p.ok; })).slice(0, Math.max(0, 4 - correct.length));
+  var wrong = shuffle(positions.filter(function (p) { return !p.ok; })).slice(0, Math.max(0, 4-correct.length));
   var showPos = shuffle(correct.concat(wrong));
   var row = document.getElementById('insertRow');
   row.innerHTML = '';
-  for (var i = 0; i < showPos.length; i++) {
-    (function (pos) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'insert-btn';
-      b.textContent = pos.label;
-      b.addEventListener('click', function () { onOrder(pos, b, showPos); });
-      row.appendChild(b);
-    })(showPos[i]);
-  }
+  showPos.forEach(function (pos) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'insert-btn'; b.textContent = pos.label;
+    b.addEventListener('click', function () { onOrder(pos, b, showPos); });
+    row.appendChild(b);
+  });
 }
-
 function onOrder(pos, btn, allPos) {
   if (locked) return;
   locked = true;
@@ -575,22 +627,19 @@ function onOrder(pos, btn, allPos) {
   var fb = document.getElementById('orderFeedback');
   if (pos.ok) {
     btn.classList.add('correct');
-    fb.textContent = 'Good placement. +5 coins. ' + current.title + ': ' + current.yearLabel + '.';
+    fb.textContent = 'Good placement. +5 coins. ' + current.title + ': ' + current.yearLabel;
     fb.className = 'feedback good';
     save.stars = (save.stars || 0) + 1;
     addCoins(5);
   } else {
     btn.classList.add('wrong');
-    for (var i = 0; i < buttons.length; i++) {
-      if (allPos[i] && allPos[i].ok) buttons[i].classList.add('correct');
-    }
+    for (var i = 0; i < buttons.length; i++) if (allPos[i] && allPos[i].ok) buttons[i].classList.add('correct');
     fb.textContent = current.title + ' spans ' + current.yearLabel + '. +2 coins.';
     fb.className = 'feedback bad';
     addCoins(2);
   }
   showContinue('Continue to map', showMapStep);
 }
-
 function showMapStep() {
   locked = false;
   document.getElementById('stepOrder').classList.add('hidden');
@@ -599,26 +648,18 @@ function showMapStep() {
   document.getElementById('mapFeedback').className = 'feedback';
   document.getElementById('mapPin').classList.remove('show');
   document.getElementById('stepContinue').classList.add('hidden');
-  var correct = null;
-  for (var i = 0; i < REGIONS.length; i++) {
-    if (REGIONS[i].id === current.region) correct = REGIONS[i];
-  }
-  if (!correct) correct = REGIONS[0];
-  var others = REGIONS.filter(function (r) { return r.id !== correct.id; });
-  var opts = shuffle([correct].concat(shuffle(others).slice(0, 3)));
+  var correct = REGIONS[0];
+  for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === current.region) correct = REGIONS[i];
+  var opts = shuffle([correct].concat(shuffle(REGIONS.filter(function (r) { return r.id !== correct.id; })).slice(0, 3)));
   var box = document.getElementById('mapRegions');
   box.innerHTML = '';
-  for (var i = 0; i < opts.length; i++) {
-    (function (r) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = r.label;
-      b.addEventListener('click', function () { onMap(r, correct, b); });
-      box.appendChild(b);
-    })(opts[i]);
-  }
+  opts.forEach(function (r) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = r.label;
+    b.addEventListener('click', function () { onMap(r, correct, b); });
+    box.appendChild(b);
+  });
 }
-
 function onMap(chosen, correct, btn) {
   if (locked) return;
   locked = true;
@@ -631,15 +672,13 @@ function onMap(chosen, correct, btn) {
   pin.classList.add('show');
   if (chosen.id === correct.id) {
     btn.classList.add('correct');
-    fb.textContent = 'Mapped! +5 coins. Continue to the story.';
+    fb.textContent = 'Mapped! +5 coins.';
     fb.className = 'feedback good';
     save.stars = (save.stars || 0) + 1;
     addCoins(5);
   } else {
     btn.classList.add('wrong');
-    for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].textContent === correct.label) buttons[i].classList.add('correct');
-    }
+    for (var i = 0; i < buttons.length; i++) if (buttons[i].textContent === correct.label) buttons[i].classList.add('correct');
     fb.textContent = 'Best fit: ' + correct.label + '. +2 coins.';
     fb.className = 'feedback bad';
     addCoins(2);
@@ -648,24 +687,57 @@ function onMap(chosen, correct, btn) {
   persist();
   showContinue('Read the story', showStory);
 }
-
 function showStory() {
   document.getElementById('stepMap').classList.add('hidden');
   document.getElementById('stepStory').classList.remove('hidden');
   document.getElementById('stepContinue').classList.add('hidden');
   document.getElementById('storyTitle').textContent = current.title;
   var regionLabel = '';
-  for (var i = 0; i < REGIONS.length; i++) {
-    if (REGIONS[i].id === current.region) regionLabel = REGIONS[i].label;
-  }
-  var kind = KINDS[current.kind] || '';
-  document.getElementById('storyWhen').textContent = current.yearLabel + ' - ' + current.era + ' - ' + regionLabel + ' - ' + kind;
+  for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === current.region) regionLabel = REGIONS[i].label;
+  document.getElementById('storyWhen').textContent = current.yearLabel + ' - ' + current.era + ' - ' + regionLabel + ' - ' + (KINDS[current.kind] || '');
   document.getElementById('storyWhat').textContent = current.what;
   document.getElementById('storyWhy').textContent = 'Why it matters: ' + current.why;
   document.getElementById('nextBtn').textContent = qIndex >= queue.length - 1 ? 'Finish pack' : 'Next mission';
 }
 
-/* Order Five */
+/* Order Five - LIS / pairwise relative scoring */
+function lisLength(indices) {
+  // longest increasing subsequence length
+  var n = indices.length;
+  if (!n) return 0;
+  var tails = [];
+  for (var i = 0; i < n; i++) {
+    var x = indices[i];
+    var lo = 0, hi = tails.length;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (tails[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    tails[lo] = x;
+    if (lo === tails.length - 1 && lo === tails.length - 1) {}
+    if (lo === tails.length) tails.push(x);
+    else tails[lo] = x;
+  }
+  return tails.length;
+}
+function pairwiseScore(player, correctOrder) {
+  // map id -> rank in correct order
+  var rank = {};
+  for (var i = 0; i < correctOrder.length; i++) rank[correctOrder[i].id] = i;
+  var idxs = player.map(function (e) { return rank[e.id]; });
+  var lis = lisLength(idxs);
+  // also count correct pairwise orientations
+  var good = 0, total = 0;
+  for (var i = 0; i < player.length; i++) {
+    for (var j = i + 1; j < player.length; j++) {
+      total++;
+      if (rank[player[i].id] < rank[player[j].id]) good++;
+    }
+  }
+  return { lis: lis, goodPairs: good, totalPairs: total, idxs: idxs };
+}
+
 function startSortFive() {
   sortItems = shuffle(EVENTS).slice(0, 5);
   document.getElementById('sortMeta').textContent = 'Order Five - oldest at top';
@@ -675,65 +747,87 @@ function startSortFive() {
   renderSortList();
   show('viewSort');
 }
-
 function renderSortList() {
   var ul = document.getElementById('sortList');
   ul.innerHTML = '';
-  for (var idx = 0; idx < sortItems.length; idx++) {
-    (function (i) {
-      var ev = sortItems[i];
-      var li = document.createElement('li');
-      li.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="title">' + ev.title + '</span>' +
-        '<span class="move">' +
-        '<button type="button" data-dir="up" ' + (i === 0 ? 'disabled' : '') + '>Up</button>' +
-        '<button type="button" data-dir="down" ' + (i === sortItems.length - 1 ? 'disabled' : '') + '>Down</button>' +
-        '</span>';
-      var btns = li.querySelectorAll('button');
-      for (var b = 0; b < btns.length; b++) {
-        btns[b].addEventListener('click', function (ev2) {
-          var dir = ev2.currentTarget.getAttribute('data-dir');
-          var j = dir === 'up' ? i - 1 : i + 1;
-          if (j < 0 || j >= sortItems.length) return;
-          var tmp = sortItems[i];
-          sortItems[i] = sortItems[j];
-          sortItems[j] = tmp;
-          renderSortList();
-        });
-      }
-      ul.appendChild(li);
-    })(idx);
-  }
+  sortItems.forEach(function (ev, i) {
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="num">' + (i+1) + '</span><span class="title">' + ev.title + '</span>' +
+      '<span class="move">' +
+      '<button type="button" data-dir="up"' + (i===0?' disabled':'') + '>Up</button>' +
+      '<button type="button" data-dir="down"' + (i===sortItems.length-1?' disabled':'') + '>Down</button></span>';
+    li.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dir = b.getAttribute('data-dir');
+        var j = dir === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= sortItems.length) return;
+        var t = sortItems[i]; sortItems[i] = sortItems[j]; sortItems[j] = t;
+        renderSortList();
+      });
+    });
+    ul.appendChild(li);
+  });
 }
-
 document.getElementById('sortCheckBtn').addEventListener('click', function () {
-  var correct = sortItems.slice().sort(function (a, b) {
+  var correct = sortItems.slice().sort(function (a,b) {
     return a.yearStart - b.yearStart || a.yearEnd - b.yearEnd;
   });
-  var score = 0;
-  var lis = document.getElementById('sortList').children;
-  for (var i = 0; i < sortItems.length; i++) {
-    if (sortItems[i].id === correct[i].id) {
-      score++;
-      lis[i].classList.add('right');
-    } else {
-      lis[i].classList.add('wrong');
+  var scored = pairwiseScore(sortItems, correct);
+  var lis = scored.lis;
+  var pairPct = scored.totalPairs ? scored.goodPairs / scored.totalPairs : 0;
+
+  // Visual: mark items that participate in some inversion as soft-wrong; exact LIS chain as right-ish
+  var lisSet = {};
+  // greedy reconstruct one LIS for highlighting
+  var rank = {};
+  correct.forEach(function (e, i) { rank[e.id] = i; });
+  var idxs = sortItems.map(function (e) { return rank[e.id]; });
+  // simple highlight: exact position match = green; else if relative neighbors ok leave neutral; else red
+  var lis_vals = [];
+  var dp = idxs.map(function () { return 1; });
+  var parent = idxs.map(function () { return -1; });
+  for (var i = 0; i < idxs.length; i++) {
+    for (var j = 0; j < i; j++) {
+      if (idxs[j] < idxs[i] && dp[j] + 1 > dp[i]) {
+        dp[i] = dp[j] + 1;
+        parent[i] = j;
+      }
     }
-    var t = lis[i].querySelector('.title');
+  }
+  var end = 0;
+  for (var i = 1; i < dp.length; i++) if (dp[i] >= dp[end]) end = i;
+  while (end >= 0) { lisSet[end] = true; end = parent[end]; }
+
+  var lisEls = document.getElementById('sortList').children;
+  for (var i = 0; i < sortItems.length; i++) {
+    lisEls[i].classList.remove('right', 'wrong');
+    if (lisSet[i]) lisEls[i].classList.add('right');
+    else lisEls[i].classList.add('wrong');
+    var t = lisEls[i].querySelector('.title');
     t.innerHTML = sortItems[i].title + '<div class="muted" style="font-size:0.75rem">' + sortItems[i].yearLabel + '</div>';
   }
+
+  // Coins: perfect 15; otherwise based on LIS and pairwise
+  // Example C,A,B,D,E -> LIS 4 -> high score
+  var coins = 0;
+  if (lis === 5) coins = 15;
+  else coins = Math.max(2, Math.round(lis * 2.5 + pairPct * 5));
+
   var fb = document.getElementById('sortFeedback');
-  if (score === 5) {
-    fb.textContent = 'Perfect order! +15 coins and +3 stars.';
+  if (lis === 5) {
+    fb.textContent = 'Perfect order! +15 coins.';
     fb.className = 'feedback good';
-    addCoins(15);
     save.stars = (save.stars || 0) + 3;
   } else {
-    fb.textContent = score + '/5 in the right slot. +' + (score * 2) + ' coins. Dates shown above.';
+    var misplaced = 5 - lis;
+    fb.textContent = 'Relative order score: ' + lis + '/5 in longest correct chain (' +
+      scored.goodPairs + '/' + scored.totalPairs + ' pairs right). About ' + misplaced +
+      ' event(s) need moving. +' + coins + ' coins. Dates shown.';
     fb.className = 'feedback bad';
-    addCoins(score * 2);
-    if (score > 0) save.stars = (save.stars || 0) + 1;
+    save.stars = (save.stars || 0) + (lis >= 3 ? 1 : 0);
   }
-  for (var i = 0; i < sortItems.length; i++) save.sealed[sortItems[i].id] = true;
+  addCoins(coins);
+  sortItems.forEach(function (e) { save.sealed[e.id] = true; });
   persist();
   document.getElementById('sortCheckBtn').disabled = true;
 });
@@ -743,36 +837,33 @@ document.getElementById('sortHubBtn').addEventListener('click', renderHub);
 function renderTimeline() {
   var host = document.getElementById('timelineList');
   host.innerHTML = '';
-  var eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Exploration', 'Modern'];
-  var sorted = EVENTS.slice().sort(function (a, b) { return a.yearStart - b.yearStart; });
-  for (var e = 0; e < eras.length; e++) {
-    var era = eras[e];
-    var group = sorted.filter(function (ev) { return ev.era === era; });
-    if (!group.length) continue;
+  var eras = ['Ancient','Classical','Medieval','Renaissance','Exploration','Modern'];
+  var sorted = EVENTS.slice().sort(function (a,b){ return a.yearStart - b.yearStart; });
+  eras.forEach(function (era) {
+    var group = sorted.filter(function (e) { return e.era === era; });
+    if (!group.length) return;
     var h = document.createElement('h3');
     h.textContent = era;
     h.style.cssText = 'color:var(--accent2);margin:16px 0 8px;font-size:1.05rem';
     host.appendChild(h);
-    for (var i = 0; i < group.length; i++) {
-      var ev = group[i];
+    group.forEach(function (e) {
       var div = document.createElement('div');
       div.style.cssText = 'display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem';
-      var sealed = save.sealed[ev.id] ? '* ' : '';
-      div.innerHTML = '<div style="color:var(--accent2)">' + ev.yearLabel + '</div><div><strong style="color:var(--text)">' +
-        sealed + ev.title + '</strong><div class="muted">' + ev.region + ' - ' + (KINDS[ev.kind] || ev.kind) + '</div></div>';
+      var sealed = save.sealed[e.id] ? '* ' : '';
+      div.innerHTML = '<div style="color:var(--accent2)">' + e.yearLabel + '</div><div><strong style="color:var(--text)">' +
+        sealed + e.title + '</strong><div class="muted">' + e.region + ' - ' + (KINDS[e.kind]||e.kind) + '</div></div>';
       host.appendChild(div);
-    }
-  }
+    });
+  });
   show('viewTimeline');
 }
 document.getElementById('timelineBtn').addEventListener('click', renderTimeline);
 document.getElementById('timelineBackBtn').addEventListener('click', renderHub);
-
 document.getElementById('nextBtn').addEventListener('click', function () { qIndex++; startMission(); });
 document.getElementById('hubBtn').addEventListener('click', renderHub);
 document.getElementById('completeHubBtn').addEventListener('click', renderHub);
 document.getElementById('resetBtn').addEventListener('click', function () {
-  if (confirm('Reset all progress, coins, and shop items on this device?')) {
+  if (confirm('Reset all progress, coins, and shop items?')) {
     save = defaultSave();
     persist();
     selectedCharId = null;
