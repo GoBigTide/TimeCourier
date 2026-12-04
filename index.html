@@ -88,7 +88,8 @@ button.small{padding:6px 10px;font-size:.78rem}
 .sort-list li .move button{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:4px 8px;font-size:.75rem}
 .sort-list li.right{border-color:var(--good)}
 .sort-list li.wrong{border-color:var(--bad)}
-.map-wrap{position:relative;width:100%;max-width:640px;margin:12px auto;aspect-ratio:2/1;background:#0a1628;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.map-wrap{position:relative;width:100%;max-width:640px;margin:12px auto;aspect-ratio:800/406;background:#0a1628;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.world-map-img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .map-wrap svg{width:100%;height:100%;display:block}
 .map-regions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .map-regions button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:.8rem;padding:8px 12px}
@@ -251,7 +252,7 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
     <div id="stepMap" class="hidden">
       <p class="muted">Which region fits best on the world map?</p>
       <div class="map-wrap">
-        <svg viewBox="0 0 1000 500" id="worldMapSvg" aria-hidden="true"></svg>
+        <img src="world-map.png" alt="World map" class="world-map-img" draggable="false"/>
         <div class="map-pin" id="mapPin"></div>
       </div>
       <div class="map-regions" id="mapRegions"></div>

@@ -2,11 +2,11 @@ const EVENTS = [{"id": "creation", "title": "Creation and the Fall", "yearStart"
 
 const REGIONS = [
   {id:'near_east',label:'Near East / Middle East',pin:[58,42]},
-  {id:'europe',label:'Europe',pin:[52,28]},
-  {id:'africa',label:'Africa',pin:[54,58]},
-  {id:'asia',label:'Asia',pin:[75,38]},
-  {id:'americas',label:'Americas',pin:[22,42]},
-  {id:'oceania',label:'Oceania',pin:[86,72]},
+  {id:'europe',label:'Europe',pin:[51,28]},
+  {id:'africa',label:'Africa',pin:[53,55]},
+  {id:'asia',label:'Asia',pin:[74,36]},
+  {id:'americas',label:'Americas',pin:[22,45]},
+  {id:'oceania',label:'Oceania',pin:[83,70]},
   {id:'global',label:'Global / whole world',pin:[50,50]}
 ];
 const KINDS = {turning:'Turning point', people:'People / civilization', tech:'Science / culture / tech'};
@@ -115,6 +115,27 @@ function showCoinDrop(amount) {
   playCoinSound();
 }
 function addCoins(n){ if(!n||n<=0)return; save.coins=(save.coins||0)+n; persist(); showCoinDrop(n); }
+function loseCoins(n){
+  if(!n||n<=0) return;
+  var before = save.coins||0;
+  save.coins = Math.max(0, before - n);
+  var lost = before - save.coins;
+  persist();
+  if (lost > 0) showCoinLose(lost);
+}
+function showCoinLose(amount){
+  var layer=document.getElementById('coinLayer');
+  var burst=document.createElement('div');
+  burst.className='coin-burst-text';
+  burst.style.color='#ff7b7b';
+  burst.textContent='-'+amount+' coins';
+  burst.style.left='50%'; burst.style.top='42%';
+  layer.appendChild(burst);
+  setTimeout(function(){ burst.remove(); },900);
+  var lab=document.getElementById('coinLabel');
+  lab.classList.remove('pulse'); void lab.offsetWidth; lab.classList.add('pulse');
+}
+
 
 function registerCorrect() {
   save.streak = (save.streak||0)+1;
@@ -137,164 +158,179 @@ function getEquippedItem(cat){
 }
 
 function buildAvatarSVG(ch) {
-  var skin=ch.skin, hair=ch.hair;
-  var outfitItem=getEquippedItem('outfit');
-  var hatItem=getEquippedItem('hat');
-  var gearItem=getEquippedItem('gear');
-  var id=ch.id;
+  var skin = ch.skin, hair = ch.hair, id = ch.id;
+  var outfitItem = getEquippedItem('outfit');
+  var hatItem = getEquippedItem('hat');
+  var gearItem = getEquippedItem('gear');
+  var isWoman = (id === 'queen' || id === 'pioneer');
 
-  // Base distinctive outfit colors per character
   var tunic = outfitItem ? outfitItem.color : (
-    id==='roman' ? '#8b1c1c' :
-    id==='knight' ? '#6a735c' :
-    id==='queen' ? '#4a1f7a' :
-    id==='pioneer' ? '#6b4423' :
-    '#d4c48a'
+    id === 'roman' ? '#8b1c1c' :
+    id === 'knight' ? '#7a8490' :
+    id === 'queen' ? '#5a2288' :
+    id === 'pioneer' ? '#6b4423' :
+    '#2a6a8a'
   );
-  var parts = [];
-  parts.push('<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">');
 
-  // Shadow
-  parts.push('<ellipse cx="50" cy="132" rx="22" ry="5" fill="rgba(0,0,0,0.25)"/>');
+  var p = [];
+  p.push('<svg viewBox="0 0 100 145" xmlns="http://www.w3.org/2000/svg">');
+  p.push('<ellipse cx="50" cy="138" rx="20" ry="4" fill="rgba(0,0,0,0.22)"/>');
 
-  // Legs
-  if (id==='queen' || id==='pioneer') {
-    // dress/skirt lower
-    parts.push('<path d="M32 78 L28 120 L72 120 L68 78 Z" fill="'+tunic+'"/>');
-    if (id==='queen') parts.push('<path d="M28 120 L72 120 L74 124 L26 124 Z" fill="#e8d060"/>');
-    if (id==='pioneer') {
-      parts.push('<path d="M28 120 L72 120 L70 126 L30 126 Z" fill="#3a2818"/>');
+  // --- Legs / lower body ---
+  if (isWoman) {
+    // feminine skirt / gown silhouette
+    var skirtColor = outfitItem ? outfitItem.color : tunic;
+    if (id === 'queen' && !outfitItem) {
+      p.push('<path d="M30 78 C28 95 26 115 24 128 L76 128 C74 115 72 95 70 78 Z" fill="'+skirtColor+'"/>');
+      p.push('<path d="M34 78 L50 100 L66 78" fill="#e8d060" opacity="0.55"/>');
+      p.push('<path d="M24 128 L76 128 L78 132 L22 132 Z" fill="#c8a84a"/>');
+    } else {
+      p.push('<path d="M32 80 C30 98 28 116 30 128 L70 128 C72 116 70 98 68 80 Z" fill="'+skirtColor+'"/>');
+      p.push('<path d="M30 126 L70 126 L68 132 L32 132 Z" fill="#3a2818"/>');
     }
-  } else if (id==='scribe') {
-    parts.push('<path d="M34 85 L36 118 L46 118 L44 85 Z" fill="'+skin+'"/>');
-    parts.push('<path d="M56 85 L54 118 L64 118 L62 85 Z" fill="'+skin+'"/>');
-    parts.push('<path d="M30 72 L70 72 L68 90 L32 90 Z" fill="'+tunic+'"/>');
-    parts.push('<rect x="34" y="116" width="12" height="6" rx="2" fill="#3a2818"/>');
-    parts.push('<rect x="54" y="116" width="12" height="6" rx="2" fill="#3a2818"/>');
+    // small shoes
+    p.push('<ellipse cx="38" cy="132" rx="7" ry="3" fill="#2a2018"/>');
+    p.push('<ellipse cx="62" cy="132" rx="7" ry="3" fill="#2a2018"/>');
+  } else if (id === 'scribe') {
+    p.push('<path d="M34 88 L36 122 L46 122 L45 88 Z" fill="'+skin+'"/>');
+    p.push('<path d="M55 88 L54 122 L64 122 L62 88 Z" fill="'+skin+'"/>');
+    p.push('<path d="M30 74 L70 74 L68 92 L32 92 Z" fill="#d4c48a"/>');
+    p.push('<rect x="34" y="120" width="12" height="7" rx="2" fill="#3a2818"/>');
+    p.push('<rect x="54" y="120" width="12" height="7" rx="2" fill="#3a2818"/>');
   } else {
-    // pants/armor legs
-    var legC = id==='knight' ? '#8a94a0' : (id==='roman' ? '#5c1a1a' : '#3a3028');
-    parts.push('<rect x="36" y="88" width="10" height="30" rx="3" fill="'+legC+'"/>');
-    parts.push('<rect x="54" y="88" width="10" height="30" rx="3" fill="'+legC+'"/>');
-    parts.push('<rect x="34" y="114" width="14" height="8" rx="2" fill="#2a2018"/>');
-    parts.push('<rect x="52" y="114" width="14" height="8" rx="2" fill="#2a2018"/>');
+    var legC = id === 'knight' ? '#8a94a0' : (id === 'roman' ? '#5c1a1a' : '#3a3028');
+    p.push('<rect x="35" y="90" width="11" height="32" rx="3" fill="'+legC+'"/>');
+    p.push('<rect x="54" y="90" width="11" height="32" rx="3" fill="'+legC+'"/>');
+    p.push('<rect x="33" y="118" width="15" height="9" rx="2" fill="#2a2018"/>');
+    p.push('<rect x="52" y="118" width="15" height="9" rx="2" fill="#2a2018"/>');
   }
 
-  // Body
-  if (id==='knight' && !outfitItem) {
-    parts.push('<path d="M32 48 L32 92 Q50 98 68 92 L68 48 Q50 44 32 48Z" fill="#9aa4b0" stroke="#6a7380" stroke-width="1"/>');
-    parts.push('<path d="M40 52 L44 70 L50 56 L56 70 L60 52" fill="none" stroke="#c8d0d8" stroke-width="2"/>');
-  } else if (id==='roman' && !outfitItem) {
-    parts.push('<path d="M33 50 L33 90 Q50 96 67 90 L67 50 Q50 46 33 50Z" fill="'+tunic+'"/>');
-    // lorica strips
-    for (var y=56;y<84;y+=5) parts.push('<rect x="36" y="'+y+'" width="28" height="2.5" rx="1" fill="#c0c8d0" opacity="0.85"/>');
-    parts.push('<rect x="33" y="72" width="34" height="5" fill="#c8a84a"/>');
-  } else if (id==='queen' && !outfitItem) {
-    parts.push('<path d="M34 48 L30 80 L70 80 L66 48 Q50 44 34 48Z" fill="'+tunic+'"/>');
-    parts.push('<path d="M40 48 L50 70 L60 48" fill="#e8d060" opacity="0.7"/>');
-  } else if (id==='pioneer' && !outfitItem) {
-    parts.push('<path d="M34 50 L32 78 L68 78 L66 50 Q50 46 34 50Z" fill="'+tunic+'"/>');
-    parts.push('<rect x="34" y="68" width="32" height="4" fill="#3a2818"/>');
-  } else if (id==='scribe' && !outfitItem) {
-    parts.push('<path d="M34 50 L34 75 L66 75 L66 50 Q50 46 34 50Z" fill="#2a6a8a"/>');
-    parts.push('<path d="M38 50 L38 60 L62 60 L62 50" fill="#e8d060"/>');
+  // --- Torso ---
+  if (isWoman) {
+    // narrower waist, wider hips hint
+    p.push('<path d="M36 50 C34 58 33 70 34 80 L66 80 C67 70 66 58 64 50 C58 46 42 46 36 50 Z" fill="'+tunic+'"/>');
+    // neckline
+    p.push('<path d="M42 50 Q50 56 58 50" fill="none" stroke="'+skin+'" stroke-width="3"/>');
+  } else if (id === 'knight' && !outfitItem) {
+    p.push('<path d="M31 50 L31 94 Q50 100 69 94 L69 50 Q50 45 31 50 Z" fill="#9aa4b0" stroke="#5a6570"/>');
+    p.push('<path d="M40 54 L44 74 L50 58 L56 74 L60 54" fill="none" stroke="#d0d8e0" stroke-width="2"/>');
+    p.push('<rect x="31" y="72" width="38" height="5" fill="#c8a84a"/>');
+  } else if (id === 'roman' && !outfitItem) {
+    p.push('<path d="M32 52 L32 92 Q50 98 68 92 L68 52 Q50 47 32 52 Z" fill="'+tunic+'"/>');
+    for (var y = 58; y < 86; y += 5) p.push('<rect x="35" y="'+y+'" width="30" height="2.5" rx="1" fill="#c8d0d8" opacity="0.9"/>');
+    p.push('<rect x="32" y="74" width="36" height="5" fill="#c8a84a"/>');
+  } else if (id === 'scribe' && !outfitItem) {
+    p.push('<path d="M33 52 L33 78 L67 78 L67 52 Q50 47 33 52 Z" fill="#2a6a8a"/>');
+    p.push('<path d="M38 52 L38 62 L62 62 L62 52" fill="#e8d060"/>');
   } else {
-    parts.push('<path d="M33 50 L33 90 Q50 96 67 90 L67 50 Q50 46 33 50Z" fill="'+tunic+'"/>');
-    if (outfitItem) parts.push('<rect x="33" y="72" width="34" height="5" fill="#c8a84a" opacity="0.6"/>');
+    p.push('<path d="M32 52 L32 92 Q50 98 68 92 L68 52 Q50 47 32 52 Z" fill="'+tunic+'"/>');
   }
 
-  // Arms
-  parts.push('<rect x="20" y="54" width="13" height="30" rx="5" fill="'+skin+'"/>');
-  parts.push('<rect x="67" y="54" width="13" height="30" rx="5" fill="'+skin+'"/>');
-
-  // Roman shield default
-  if (id==='roman' && !gearItem) {
-    parts.push('<rect x="8" y="58" width="16" height="28" rx="3" fill="#c8d0d8" stroke="#6a3030" stroke-width="2"/>');
-    parts.push('<circle cx="16" cy="72" r="3" fill="#8b1c1c"/>');
-  }
-  // Knight shield default
-  if (id==='knight' && !gearItem) {
-    parts.push('<path d="M78 58 L90 62 L88 88 L78 92 L68 88 L66 62Z" fill="#4a5a8a" stroke="#c8d0d8"/>');
+  // --- Arms (slightly different for women: narrower) ---
+  if (isWoman) {
+    p.push('<rect x="22" y="54" width="11" height="28" rx="5" fill="'+skin+'"/>');
+    p.push('<rect x="67" y="54" width="11" height="28" rx="5" fill="'+skin+'"/>');
+  } else {
+    p.push('<rect x="19" y="54" width="13" height="32" rx="5" fill="'+skin+'"/>');
+    p.push('<rect x="68" y="54" width="13" height="32" rx="5" fill="'+skin+'"/>');
   }
 
-  // Head
-  parts.push('<circle cx="50" cy="36" r="17" fill="'+skin+'"/>');
-  // ears
-  parts.push('<circle cx="34" cy="36" r="3" fill="'+skin+'"/><circle cx="66" cy="36" r="3" fill="'+skin+'"/>');
-  // eyes
-  parts.push('<ellipse cx="44" cy="35" rx="2.2" ry="2.5" fill="#2a1a10"/>');
-  parts.push('<ellipse cx="56" cy="35" rx="2.2" ry="2.5" fill="#2a1a10"/>');
-  parts.push('<circle cx="44.5" cy="34.5" r="0.7" fill="#fff"/><circle cx="56.5" cy="34.5" r="0.7" fill="#fff"/>');
+  // Default shields for men
+  if (id === 'roman' && !gearItem) {
+    p.push('<rect x="6" y="58" width="16" height="30" rx="3" fill="#c8d0d8" stroke="#6a3030" stroke-width="2"/>');
+    p.push('<circle cx="14" cy="73" r="3.5" fill="#8b1c1c"/>');
+  }
+  if (id === 'knight' && !gearItem) {
+    p.push('<path d="M78 58 L91 63 L89 90 L78 95 L67 90 L65 63 Z" fill="#4a5a8a" stroke="#c8d0d8"/>');
+  }
+
+  // --- Head (women: slightly smaller jaw / rounder) ---
+  if (isWoman) {
+    p.push('<ellipse cx="50" cy="35" rx="15" ry="16.5" fill="'+skin+'"/>');
+  } else {
+    p.push('<circle cx="50" cy="36" r="17" fill="'+skin+'"/>');
+  }
+  p.push('<circle cx="35" cy="36" r="2.8" fill="'+skin+'"/>');
+  p.push('<circle cx="65" cy="36" r="2.8" fill="'+skin+'"/>');
+
+  // Eyes
+  p.push('<ellipse cx="44" cy="34" rx="2.3" ry="2.6" fill="#2a1a10"/>');
+  p.push('<ellipse cx="56" cy="34" rx="2.3" ry="2.6" fill="#2a1a10"/>');
+  p.push('<circle cx="44.6" cy="33.4" r="0.7" fill="#fff"/>');
+  p.push('<circle cx="56.6" cy="33.4" r="0.7" fill="#fff"/>');
   // brows
-  parts.push('<path d="M40 31 Q44 29 48 31" fill="none" stroke="'+hair+'" stroke-width="1.2"/>');
-  parts.push('<path d="M52 31 Q56 29 60 31" fill="none" stroke="'+hair+'" stroke-width="1.2"/>');
-  // nose
-  parts.push('<path d="M50 36 L48 41 L52 41" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1"/>');
-  // mouth
-  parts.push('<path d="M45 44 Q50 48 55 44" fill="none" stroke="#8a4030" stroke-width="1.4" stroke-linecap="round"/>');
+  if (isWoman) {
+    p.push('<path d="M40 30 Q44 27.5 48 30" fill="none" stroke="'+hair+'" stroke-width="1.3"/>');
+    p.push('<path d="M52 30 Q56 27.5 60 30" fill="none" stroke="'+hair+'" stroke-width="1.3"/>');
+  } else {
+    p.push('<path d="M40 30.5 Q44 28.5 48 30.5" fill="none" stroke="'+hair+'" stroke-width="1.5"/>');
+    p.push('<path d="M52 30.5 Q56 28.5 60 30.5" fill="none" stroke="'+hair+'" stroke-width="1.5"/>');
+  }
+  // nose / mouth
+  p.push('<path d="M50 35 L48.5 40 L51.5 40" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>');
+  if (isWoman) {
+    p.push('<path d="M45 44 Q50 47.5 55 44" fill="none" stroke="#a05050" stroke-width="1.5" stroke-linecap="round"/>');
+  } else {
+    p.push('<path d="M45 44.5 Q50 48 55 44.5" fill="none" stroke="#8a4030" stroke-width="1.5" stroke-linecap="round"/>');
+  }
 
-  // Hair / hat
+  // Hair / default headgear
   if (hatItem) {
-    if (hatItem.kind==='crown') {
-      parts.push('<path d="M32 28 L38 14 L44 24 L50 12 L56 24 L62 14 L68 28Z" fill="#e8d060" stroke="#b8940a"/>');
-      parts.push('<circle cx="38" cy="18" r="2" fill="#6ec8ff"/><circle cx="50" cy="16" r="2" fill="#ff6b6b"/><circle cx="62" cy="18" r="2" fill="#6ec8ff"/>');
-    } else if (hatItem.kind==='laurel') {
-      parts.push('<path d="M30 32 Q26 20 36 16" fill="none" stroke="#3a8a2a" stroke-width="3.5" stroke-linecap="round"/>');
-      parts.push('<path d="M70 32 Q74 20 64 16" fill="none" stroke="#3a8a2a" stroke-width="3.5" stroke-linecap="round"/>');
-      parts.push('<path d="M34 20 Q50 14 66 20" fill="none" stroke="#4a9a3a" stroke-width="2"/>');
-    } else if (hatItem.kind==='helm') {
-      parts.push('<path d="M32 28 Q50 12 68 28 L68 42 Q50 48 32 42Z" fill="#9aa4b0" stroke="#5a6570"/>');
-      parts.push('<rect x="46" y="8" width="8" height="14" fill="#c0c8d0"/>');
-      parts.push('<rect x="40" y="34" width="20" height="4" fill="#3a4048"/>');
-    } else if (hatItem.kind==='bonnet') {
-      parts.push('<ellipse cx="50" cy="24" rx="22" ry="12" fill="#e8dcc8" stroke="#a09080"/>');
-      parts.push('<path d="M28 28 Q50 42 72 28" fill="#e8dcc8" stroke="#a09080"/>');
-      parts.push('<path d="M30 30 Q50 22 70 30" fill="none" stroke="#c4a882" stroke-width="2"/>');
+    if (hatItem.kind === 'crown') {
+      p.push('<path d="M32 26 L38 12 L44 22 L50 10 L56 22 L62 12 L68 26 Z" fill="#e8d060" stroke="#b8940a"/>');
+      p.push('<circle cx="38" cy="16" r="2" fill="#6ec8ff"/><circle cx="50" cy="14" r="2" fill="#ff6b6b"/><circle cx="62" cy="16" r="2" fill="#6ec8ff"/>');
+    } else if (hatItem.kind === 'laurel') {
+      p.push('<path d="M30 30 Q25 18 36 14" fill="none" stroke="#3a8a2a" stroke-width="3.5" stroke-linecap="round"/>');
+      p.push('<path d="M70 30 Q75 18 64 14" fill="none" stroke="#3a8a2a" stroke-width="3.5" stroke-linecap="round"/>');
+    } else if (hatItem.kind === 'helm') {
+      p.push('<path d="M32 26 Q50 10 68 26 L68 42 Q50 48 32 42 Z" fill="#9aa4b0" stroke="#5a6570"/>');
+      p.push('<rect x="46" y="6" width="8" height="14" fill="#c0c8d0"/>');
+      p.push('<rect x="40" y="34" width="20" height="4" fill="#3a4048"/>');
+    } else if (hatItem.kind === 'bonnet') {
+      p.push('<ellipse cx="50" cy="22" rx="22" ry="11" fill="#e8dcc8" stroke="#a09080"/>');
+      p.push('<path d="M28 26 Q50 40 72 26" fill="#e8dcc8" stroke="#a09080"/>');
     }
   } else {
-    // character-default headwear / hair
-    if (id==='roman') {
-      parts.push('<path d="M32 28 Q50 14 68 28 L66 36 Q50 30 34 36Z" fill="#c0c8d0" stroke="#707880"/>');
-      parts.push('<path d="M48 10 L50 4 L52 10 L56 22 L44 22Z" fill="#8b1c1c"/>');
-    } else if (id==='knight') {
-      parts.push('<path d="M32 26 Q50 12 68 26 L68 40 Q50 46 32 40Z" fill="#9aa4b0" stroke="#5a6570"/>');
-      parts.push('<rect x="42" y="34" width="16" height="5" fill="#2a3038"/>');
-    } else if (id==='queen') {
-      parts.push('<path d="M32 30 Q50 18 68 30 L66 38 Q50 34 34 38Z" fill="'+hair+'"/>');
-      parts.push('<path d="M34 26 L40 14 L46 24 L50 12 L54 24 L60 14 L66 26Z" fill="#e8d060" stroke="#b8940a"/>');
-    } else if (id==='pioneer') {
-      parts.push('<path d="M30 30 Q50 16 70 30 L68 40 Q50 36 32 40Z" fill="'+hair+'"/>');
-      parts.push('<ellipse cx="50" cy="24" rx="20" ry="9" fill="#d8c8a8" stroke="#a09070"/>');
-    } else if (id==='scribe') {
-      // nemes-style cloth
-      parts.push('<path d="M30 28 Q50 12 70 28 L72 50 L62 44 L50 48 L38 44 L28 50Z" fill="#2a6a8a" stroke="#e8d060" stroke-width="1.5"/>');
-      parts.push('<path d="M50 14 L50 48" stroke="#e8d060" stroke-width="2"/>');
+    if (id === 'roman') {
+      p.push('<path d="M32 26 Q50 12 68 26 L66 36 Q50 30 34 36 Z" fill="#c0c8d0" stroke="#707880"/>');
+      p.push('<path d="M48 8 L50 2 L52 8 L57 22 L43 22 Z" fill="#8b1c1c"/>');
+    } else if (id === 'knight') {
+      p.push('<path d="M32 24 Q50 10 68 24 L68 40 Q50 46 32 40 Z" fill="#9aa4b0" stroke="#5a6570"/>');
+      p.push('<rect x="42" y="33" width="16" height="5" fill="#2a3038"/>');
+    } else if (id === 'queen') {
+      // long feminine hair
+      p.push('<path d="M32 28 Q50 12 68 28 L70 55 Q60 48 50 52 Q40 48 30 55 Z" fill="'+hair+'"/>');
+      p.push('<path d="M34 24 L40 12 L46 22 L50 10 L54 22 L60 12 L66 24 Z" fill="#e8d060" stroke="#b8940a"/>');
+    } else if (id === 'pioneer') {
+      // longer hair + bonnet default
+      p.push('<path d="M30 28 Q50 12 70 28 L72 50 Q60 44 50 48 Q40 44 28 50 Z" fill="'+hair+'"/>');
+      p.push('<ellipse cx="50" cy="22" rx="20" ry="9" fill="#d8c8a8" stroke="#a09070"/>');
+      p.push('<path d="M30 26 Q50 38 70 26" fill="#d8c8a8" stroke="#a09070"/>');
+    } else if (id === 'scribe') {
+      p.push('<path d="M28 26 Q50 10 72 26 L74 52 L62 44 L50 48 L38 44 L26 52 Z" fill="#2a6a8a" stroke="#e8d060" stroke-width="1.5"/>');
+      p.push('<path d="M50 12 L50 48" stroke="#e8d060" stroke-width="2"/>');
     }
   }
 
   // Held gear
   if (gearItem) {
-    if (gearItem.kind==='sword') {
-      parts.push('<rect x="76" y="48" width="4" height="42" rx="1" fill="#c8d0d8" transform="rotate(-20 78 69)"/>');
-      parts.push('<rect x="70" y="46" width="14" height="4" fill="#8a7030" transform="rotate(-20 77 48)"/>');
-      parts.push('<circle cx="77" cy="44" r="3" fill="#c8a84a" transform="rotate(-20 77 48)"/>');
-    } else if (gearItem.kind==='lance') {
-      parts.push('<rect x="78" y="30" width="3" height="70" fill="#c8d0d8" transform="rotate(-15 80 65)"/>');
-      parts.push('<path d="M76 28 L81 18 L84 30Z" fill="#a0a8b0" transform="rotate(-15 80 65)"/>');
-    } else if (gearItem.kind==='scroll') {
-      parts.push('<rect x="72" y="68" width="16" height="20" rx="2" fill="#f0e6c8" stroke="#a09060"/>');
-      parts.push('<path d="M74 72 H86 M74 77 H86 M74 82 H82" stroke="#a09060" stroke-width="1"/>');
-    } else if (gearItem.kind==='compass') {
-      parts.push('<circle cx="80" cy="76" r="9" fill="#c4a040" stroke="#8a7020" stroke-width="2"/>');
-      parts.push('<circle cx="80" cy="76" r="5" fill="#1a3050"/>');
-      parts.push('<path d="M80 72 L81 76 L80 80 L79 76Z" fill="#e8d060"/>');
+    if (gearItem.kind === 'sword') {
+      p.push('<rect x="76" y="48" width="4" height="44" rx="1" fill="#c8d0d8" transform="rotate(-18 78 70)"/>');
+      p.push('<rect x="70" y="46" width="14" height="4" fill="#8a7030" transform="rotate(-18 77 48)"/>');
+    } else if (gearItem.kind === 'lance') {
+      p.push('<rect x="78" y="28" width="3" height="72" fill="#c8d0d8" transform="rotate(-12 80 64)"/>');
+    } else if (gearItem.kind === 'scroll') {
+      p.push('<rect x="72" y="70" width="16" height="20" rx="2" fill="#f0e6c8" stroke="#a09060"/>');
+    } else if (gearItem.kind === 'compass') {
+      p.push('<circle cx="80" cy="78" r="9" fill="#c4a040" stroke="#8a7020" stroke-width="2"/>');
+      p.push('<circle cx="80" cy="78" r="4" fill="#1a3050"/>');
     }
-  } else if (id==='scribe') {
-    parts.push('<rect x="72" y="68" width="14" height="18" rx="2" fill="#f0e6c8" stroke="#a09060"/>');
+  } else if (id === 'scribe') {
+    p.push('<rect x="72" y="70" width="14" height="18" rx="2" fill="#f0e6c8" stroke="#a09060"/>');
   }
 
-  parts.push('</svg>');
-  return parts.join('');
+  p.push('</svg>');
+  return p.join('');
 }
 
 function renderAvatarInto(container, large) {
@@ -352,67 +388,6 @@ function show(id){
 function rangesOverlap(a,b){ return a.yearStart<=b.yearEnd&&b.yearStart<=a.yearEnd; }
 function clearlyBefore(a,b){ return a.yearEnd<b.yearStart; }
 function clearlyAfter(a,b){ return a.yearStart>b.yearEnd; }
-
-/* ---- World map (simplified real landmasses) ---- */
-function drawWorldMap() {
-  var svg = document.getElementById('worldMapSvg');
-  if (!svg || svg.childNodes.length) return;
-  var ns = 'http://www.w3.org/2000/svg';
-  function el(name, attrs) {
-    var e = document.createElementNS(ns, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    return e;
-  }
-  svg.appendChild(el('rect', {width:'1000', height:'500', fill:'#0a1628'}));
-  // Ocean grid subtle
-  for (var x=0;x<=1000;x+=50) svg.appendChild(el('line',{x1:x,y1:0,x2:x,y2:500,stroke:'#132038','stroke-width':'1'}));
-  for (var y=0;y<=500;y+=50) svg.appendChild(el('line',{x1:0,y1:y,x2:1000,y2:y,stroke:'#132038','stroke-width':'1'}));
-
-  var land = '#2d6a4f';
-  var stroke = '#1b4332';
-  // Americas (more recognizable)
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M140 80 C160 70 175 85 180 110 C190 160 185 200 170 240 C155 290 150 330 160 370 C170 410 155 440 130 450 C100 455 80 420 75 380 C70 320 60 260 70 200 C80 140 110 95 140 80Z'}));
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M175 280 C200 290 215 330 210 380 C200 430 170 455 145 445 C130 420 140 360 160 310 C165 295 170 285 175 280Z'}));
-  // Greenland-ish
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1',d:'M280 70 C300 55 320 65 325 90 C320 115 295 120 280 105 C270 90 272 78 280 70Z'}));
-  // Europe
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M480 90 C510 75 545 80 565 105 C575 125 570 145 555 155 C540 165 520 160 505 150 C490 160 475 155 470 140 C465 115 470 100 480 90Z'}));
-  // British Isles
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1',d:'M470 105 C478 98 488 102 490 112 C486 122 476 122 470 115 C466 110 466 108 470 105Z'}));
-  // Africa
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M500 175 C540 170 570 190 580 230 C590 280 585 330 570 370 C555 410 530 435 505 440 C480 442 460 420 455 385 C448 340 450 290 460 250 C470 210 480 180 500 175Z'}));
-  // Madagascar
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1',d:'M590 360 C598 355 605 365 603 380 C598 390 590 388 588 375 C586 365 588 362 590 360Z'}));
-  // Near East / Arabia
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.2',d:
-    'M560 175 C590 170 615 185 620 210 C615 240 595 250 575 240 C560 230 550 200 560 175Z'}));
-  // Asia
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M580 80 C650 50 750 55 820 90 C880 120 910 160 900 210 C890 250 850 270 800 265 C760 290 720 285 690 260 C670 240 650 210 640 180 C620 140 600 100 580 80Z'}));
-  // India
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.2',d:
-    'M700 250 C720 245 740 260 745 290 C740 320 720 340 700 335 C685 320 685 280 700 250Z'}));
-  // SE Asia / islands hint
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1',d:'M780 300 C800 295 820 310 825 330 C815 345 790 345 780 330 C775 315 776 305 780 300Z'}));
-  // Australia
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1.5',d:
-    'M820 360 C870 350 920 365 935 400 C940 430 910 455 865 455 C825 450 805 420 810 390 C812 375 815 365 820 360Z'}));
-  // NZ hint
-  svg.appendChild(el('path',{fill:land,stroke:stroke,'stroke-width':'1',d:'M940 430 C950 428 958 440 955 455 C948 462 938 455 940 440Z'}));
-
-  // Labels
-  function label(x,y,t){ var e=el('text',{x:x,y:y,fill:'#9aa8bc','font-size':'20','font-family':'system-ui,sans-serif','text-anchor':'middle'}); e.textContent=t; svg.appendChild(e); }
-  label(140,200,'Americas');
-  label(520,120,'Europe');
-  label(525,310,'Africa');
-  label(590,220,'Near East');
-  label(760,160,'Asia');
-  label(875,410,'Oceania');
-}
 
 /* ---- Music: longer flowing upbeat loop ---- */
 function noteFreq(n){ return n<=0?0:440*Math.pow(2,(n-69)/12); }
@@ -620,8 +595,8 @@ function onChoose(ev,btn){
   } else {
     btn.classList.add('wrong');
     for(var i=0;i<buttons.length;i++) if(buttons[i].textContent===current.title) buttons[i].classList.add('correct');
-    fb.textContent='Not quite. It was: '+current.title+'. +2 coins.'; fb.className='feedback bad';
-    addCoins(2); registerMiss();
+    fb.textContent='Not quite. It was: '+current.title+'. -2 coins.'; fb.className='feedback bad';
+    loseCoins(2); registerMiss();
   }
   showContinue('Continue to placement', showOrderStep);
 }
@@ -689,8 +664,8 @@ function onOrder(pos,btn,allPos){
   } else {
     btn.classList.add('wrong');
     for(var i=0;i<buttons.length;i++) if(allPos[i]&&allPos[i].ok) buttons[i].classList.add('correct');
-    fb.textContent=current.title+' spans '+current.yearLabel+'. +2 coins.'; fb.className='feedback bad';
-    addCoins(2); registerMiss();
+    fb.textContent=current.title+' spans '+current.yearLabel+'. -2 coins.'; fb.className='feedback bad';
+    loseCoins(2); registerMiss();
   }
   showContinue('Continue to map', showMapStep);
 }
@@ -701,8 +676,7 @@ function showMapStep(){
   document.getElementById('mapFeedback').textContent=''; document.getElementById('mapFeedback').className='feedback';
   document.getElementById('mapPin').classList.remove('show');
   document.getElementById('stepContinue').classList.add('hidden');
-  drawWorldMap();
-  var correct=REGIONS[0];
+    var correct=REGIONS[0];
   for(var i=0;i<REGIONS.length;i++) if(REGIONS[i].id===current.region) correct=REGIONS[i];
   var opts=shuffle([correct].concat(shuffle(REGIONS.filter(function(r){return r.id!==correct.id;})).slice(0,3)));
   var box=document.getElementById('mapRegions'); box.innerHTML='';
@@ -724,8 +698,8 @@ function onMap(chosen,correct,btn){
   } else {
     btn.classList.add('wrong');
     for(var i=0;i<buttons.length;i++) if(buttons[i].textContent===correct.label) buttons[i].classList.add('correct');
-    fb.textContent='Best fit: '+correct.label+'. +2 coins.'; fb.className='feedback bad';
-    addCoins(2); registerMiss();
+    fb.textContent='Best fit: '+correct.label+'. -2 coins.'; fb.className='feedback bad';
+    loseCoins(2); registerMiss();
   }
   if(!save.sealed[current.id]) save.sealed[current.id]=true;
   persist();
