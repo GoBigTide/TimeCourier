@@ -160,13 +160,24 @@ footer{text-align:center;margin-top:28px;font-size:.75rem;color:var(--muted)}
 .char-chip .mini-avatar img{width:100%;height:100%;object-fit:cover;object-position:top}
 
 
-.avatar-composite{position:relative;width:150px;height:220px;margin:0 auto}
-.avatar-composite.large{width:190px;height:280px}
-.avatar-composite img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;object-position:bottom center;display:block}
-.avatar-composite .layer-base{z-index:1}
-.avatar-composite .layer-outfit{z-index:2}
+
+
+
+
+
 .shop-icon{width:100%;height:100px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
 .shop-icon img{max-height:100px;max-width:100%;object-fit:contain;object-position:bottom}
+
+.avatar-composite{position:relative;width:150px;height:230px;margin:0 auto;overflow:visible}
+.avatar-composite.large{width:190px;height:290px}
+.avatar-composite .layer-outfit{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:100%;max-height:88%;width:auto;height:auto;object-fit:contain;object-position:bottom center;z-index:1}
+.avatar-composite .layer-head{position:absolute;left:50%;top:0;transform:translateX(-50%);width:auto;height:34%;max-width:70%;object-fit:contain;object-position:top center;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.avatar-stage{width:150px;height:220px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center}
+.avatar-stage.large{width:190px;height:280px}
+.avatar-stage .char-img,.char-img{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.shop-icon{width:100%;height:100px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+.shop-icon img{max-height:100px;max-width:100%;object-fit:contain;object-position:bottom}
+
 </style>
 </head>
 <body>
