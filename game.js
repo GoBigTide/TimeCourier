@@ -12,34 +12,74 @@ const REGIONS = [
 const KINDS = {turning:'Turning point', people:'People / civilization', tech:'Science / culture / tech'};
 
 const CHARACTERS = [
-  {id:'roman', name:'Roman Soldier', skin:'#e6b894', hair:'#3a2818', blurb:'Legionary of the eternal city.'},
-  {id:'knight', name:'Medieval Knight', skin:'#e8c8b0', hair:'#2a2a2a', blurb:'Sworn to protect the Timeline.'},
-  {id:'queen', name:'British Queen', skin:'#f2d4bc', hair:'#c8a028', blurb:'Rules with wit; history is her realm.'},
-  {id:'pioneer', name:'Oregon Trail Pioneer', skin:'#d8a878', hair:'#6b3a18', blurb:'Wagon, grit, and a map of ages.'},
-  {id:'scribe', name:'Egyptian Scribe', skin:'#c9956c', hair:'#1a1a1a', blurb:'Ink and papyrus record every age.'}
+  {id:'ancient', name:'Ancient Soldier', img:'assets/base_ancient.png', blurb:'A courier from the age of empires and legions.'},
+  {id:'queen', name:'British Queen', img:'assets/base_queen.png', blurb:'Rules with wit; history is her realm.'},
+  {id:'viking', name:'Viking', img:'assets/base_viking.png', blurb:'Crosses the sea-roads of the northern ages.'},
+  {id:'pioneer_woman', name:'Pioneer Woman', img:'assets/base_pioneer_woman.png', blurb:'Wagon, grit, and a map of ages.'},
+  {id:'pioneer_man', name:'Pioneer Man', img:'assets/base_pioneer_man.png', blurb:'Frontier strength for the long trail.'},
+  {id:'native', name:'Native American Woman', img:'assets/base_native.png', blurb:'Keeper of stories older than maps.'}
 ];
 
 const SHOP = [
-  {id:'cloak_red', cat:'outfit', name:'Crimson Cloak', emoji:'🧥', price:25, color:'#a01028'},
-  {id:'toga', cat:'outfit', name:'White Toga', emoji:'🥼', price:30, color:'#f2eadc'},
-  {id:'armor', cat:'outfit', name:'Polished Armor', emoji:'🦺', price:40, color:'#9aa4b0'},
-  {id:'frontier', cat:'outfit', name:'Frontier Coat', emoji:'🧥', price:35, color:'#5a3a1c'},
-  {id:'laurel', cat:'hat', name:'Laurel Crown', emoji:'🌿', price:20, kind:'laurel'},
-  {id:'crown', cat:'hat', name:'Royal Crown', emoji:'👑', price:45, kind:'crown'},
-  {id:'helm', cat:'hat', name:'Knight Helm', emoji:'⛑️', price:30, kind:'helm'},
-  {id:'bonnet', cat:'hat', name:'Pioneer Bonnet', emoji:'👒', price:20, kind:'bonnet'},
-  {id:'owl', cat:'pet', name:'Wise Owl', emoji:'🦉', price:50},
-  {id:'wolf', cat:'pet', name:'Camp Wolf', emoji:'🐺', price:55},
-  {id:'cat', cat:'pet', name:'Temple Cat', emoji:'🐈', price:40},
-  {id:'horse', cat:'pet', name:'Travel Horse', emoji:'🐴', price:60},
-  {id:'gladius', cat:'gear', name:'Training Gladius', emoji:'🗡️', price:35, kind:'sword'},
-  {id:'lance', cat:'gear', name:'Tournament Lance', emoji:'🗡️', price:40, kind:'lance'},
-  {id:'scroll', cat:'gear', name:'Courier Scroll', emoji:'📜', price:15, kind:'scroll'},
-  {id:'compass', cat:'gear', name:'Brass Compass', emoji:'🧭', price:25, kind:'compass'}
+  // Headgear
+  {id:'hg_roman_helm', cat:'hat', name:'Roman Crested Helm', price:30, icon:'assets/headgear_roman_a.png'},
+  {id:'hg_laurel', cat:'hat', name:'Laurel Crown', price:20, icon:'assets/headgear_roman_b.png'},
+  {id:'hg_knight_helm', cat:'hat', name:'Knight Helm', price:30, icon:'assets/headgear_knight_a.png'},
+  {id:'hg_hood', cat:'hat', name:'Dark Hood', price:22, icon:'assets/headgear_knight_b.png'},
+  {id:'hg_crown', cat:'hat', name:'Royal Crown', price:45, icon:'assets/headgear_queen_a.png'},
+  {id:'hg_feather_hat', cat:'hat', name:'Feathered Hat', price:28, icon:'assets/headgear_queen_b.png'},
+  {id:'hg_bonnet', cat:'hat', name:'Pioneer Bonnet', price:20, icon:'assets/headgear_pioneer_a.png'},
+  {id:'hg_straw', cat:'hat', name:'Straw Hat', price:18, icon:'assets/headgear_pioneer_b.png'},
+  {id:'hg_nemes', cat:'hat', name:'Pharaoh Nemes', price:35, icon:'assets/headgear_pharaoh_a.png'},
+  {id:'hg_egypt_crown', cat:'hat', name:'Egyptian Crown', price:40, icon:'assets/headgear_pharaoh_b.png'},
+  {id:'hg_tricorn', cat:'hat', name:'Pirate Tricorn', price:28, icon:'assets/headgear_pirate_a.png'},
+  {id:'hg_bandana', cat:'hat', name:'Red Bandana', price:15, icon:'assets/headgear_pirate_b.png'},
+  {id:'hg_viking_helm', cat:'hat', name:'Horned Helm', price:32, icon:'assets/headgear_viking_a.png'},
+  {id:'hg_fur_cap', cat:'hat', name:'Fur Cap', price:20, icon:'assets/headgear_viking_b.png'},
+  // Outfits
+  {id:'out_lorica', cat:'outfit', name:'Roman Lorica', price:40, icon:'assets/outfit_roman_a.png'},
+  {id:'out_toga', cat:'outfit', name:'White Toga', price:30, icon:'assets/outfit_roman_b.png'},
+  {id:'out_surcoat', cat:'outfit', name:'Knight Surcoat', price:40, icon:'assets/outfit_knight_a.png'},
+  {id:'out_cloak', cat:'outfit', name:'Black Crusader Cloak', price:35, icon:'assets/outfit_knight_b.png'},
+  {id:'out_red_gown', cat:'outfit', name:'Crimson Gown', price:45, icon:'assets/outfit_queen_a.png'},
+  {id:'out_blue_gown', cat:'outfit', name:'Royal Blue Gown', price:45, icon:'assets/outfit_queen_b.png'},
+  {id:'out_brown_dress', cat:'outfit', name:'Prairie Dress', price:30, icon:'assets/outfit_pioneer_a.png'},
+  {id:'out_green_dress', cat:'outfit', name:'Green Frontier Dress', price:30, icon:'assets/outfit_pioneer_b.png'},
+  {id:'out_egypt_white', cat:'outfit', name:'Egyptian Linen', price:35, icon:'assets/outfit_pharaoh_a.png'},
+  {id:'out_egypt_blue', cat:'outfit', name:'Royal Egyptian Robe', price:40, icon:'assets/outfit_pharaoh_b.png'},
+  {id:'out_pirate_red', cat:'outfit', name:'Pirate Coat', price:38, icon:'assets/outfit_pirate_a.png'},
+  {id:'out_stripes', cat:'outfit', name:'Sailor Stripes', price:25, icon:'assets/outfit_pirate_b.png'},
+  {id:'out_fur_cloak', cat:'outfit', name:'Viking Fur Cloak', price:40, icon:'assets/outfit_viking_a.png'},
+  {id:'out_blue_tunic', cat:'outfit', name:'Blue Norse Tunic', price:28, icon:'assets/outfit_viking_b.png'},
+  // Gear
+  {id:'gear_gladius', cat:'gear', name:'Gladius', price:30, icon:'assets/gear_roman_a.png'},
+  {id:'gear_laurel_wreath', cat:'gear', name:'Victory Wreath', price:18, icon:'assets/gear_roman_b.png'},
+  {id:'gear_lion_shield', cat:'gear', name:'Lion Shield', price:35, icon:'assets/gear_knight_a.png'},
+  {id:'gear_mace', cat:'gear', name:'Spiked Mace', price:32, icon:'assets/gear_knight_b.png'},
+  {id:'gear_scepter', cat:'gear', name:'Royal Scepter', price:40, icon:'assets/gear_queen_a.png'},
+  {id:'gear_fan', cat:'gear', name:'Court Fan', price:20, icon:'assets/gear_queen_b.png'},
+  {id:'gear_basket', cat:'gear', name:'Pioneer Basket', price:15, icon:'assets/gear_pioneer_a.png'},
+  {id:'gear_lantern', cat:'gear', name:'Trail Lantern', price:18, icon:'assets/gear_pioneer_b.png'},
+  {id:'gear_ankh', cat:'gear', name:'Ankh', price:28, icon:'assets/gear_pharaoh_a.png'},
+  {id:'gear_crook', cat:'gear', name:'Pharaoh Crook', price:30, icon:'assets/gear_pharaoh_b.png'},
+  {id:'gear_pistol', cat:'gear', name:'Flintlock', price:35, icon:'assets/gear_pirate_a.png'},
+  {id:'gear_spyglass', cat:'gear', name:'Spyglass', price:25, icon:'assets/gear_pirate_b.png'},
+  {id:'gear_axe', cat:'gear', name:'Viking Axe', price:32, icon:'assets/gear_viking_a.png'},
+  {id:'gear_round_shield', cat:'gear', name:'Round Shield', price:28, icon:'assets/gear_viking_b.png'},
+  // Pets
+  {id:'pet_dog', cat:'pet', name:'Loyal Dog', price:40, icon:'assets/pet_roman_a.png'},
+  {id:'pet_cat', cat:'pet', name:'Temple Cat', price:35, icon:'assets/pet_roman_b.png'},
+  {id:'pet_horse', cat:'pet', name:'Travel Horse', price:55, icon:'assets/pet_knight_b.png'},
+  {id:'pet_wolf', cat:'pet', name:'Camp Wolf', price:50, icon:'assets/pet_knight_a.png'},
+  {id:'pet_owl', cat:'pet', name:'Snow Owl', price:45, icon:'assets/pet_viking_b.png'},
+  {id:'pet_peacock', cat:'pet', name:'Royal Peacock', price:50, icon:'assets/pet_queen_a.png'},
+  {id:'pet_camel', cat:'pet', name:'Desert Camel', price:48, icon:'assets/pet_pharaoh_a.png'},
+  {id:'pet_parrot', cat:'pet', name:'Ship Parrot', price:40, icon:'assets/pet_pirate_a.png'},
+  {id:'pet_bear', cat:'pet', name:'North Bear Cub', price:55, icon:'assets/pet_viking_a.png'}
 ];
 
 const RANKS = [[0,'Apprentice Courier'],[12,'Timeline Runner'],[30,'Era Scout'],[60,'Chronicle Keeper'],[100,'Master Courier']];
-const SAVE_KEY = 'timeCourierSaveV9';
+const SAVE_KEY = 'timeCourierSaveV10';
 
 const STREAK_STORIES = [
   {title:'The fracture flickers', body:'Three seals in a row. For a moment the Timeline glows steady - as if the ages themselves noticed your work. Keep moving, Courier. More threads remain loose in the centuries ahead.'},
@@ -158,299 +198,20 @@ function getEquippedItem(cat){
 }
 
 
-function petSVG(kind) {
-  // Full small animals, not emoji heads
-  if (kind === 'horse') {
-    return '<svg viewBox="0 0 80 70" width="78" height="68" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="40" cy="40" rx="22" ry="14" fill="#8B6914"/>' +
-      '<ellipse cx="58" cy="32" rx="12" ry="10" fill="#8B6914"/>' +
-      '<path d="M66 28 Q72 22 70 30 Q74 32 68 34" fill="#6B4423"/>' +
-      '<ellipse cx="62" cy="30" rx="2" ry="2" fill="#1a1a1a"/>' +
-      '<rect x="28" y="50" width="5" height="16" rx="2" fill="#6B4423"/>' +
-      '<rect x="38" y="50" width="5" height="16" rx="2" fill="#6B4423"/>' +
-      '<rect x="46" y="48" width="5" height="16" rx="2" fill="#6B4423"/>' +
-      '<rect x="54" y="48" width="5" height="16" rx="2" fill="#6B4423"/>' +
-      '<path d="M20 38 Q12 36 14 44 Q18 42 22 42" fill="#5a3a1a"/>' +
-      '<path d="M52 24 Q48 14 44 24" fill="#5a3a1a"/>' +
-      '</svg>';
-  }
-  if (kind === 'wolf') {
-    return '<svg viewBox="0 0 70 60" width="70" height="60" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="35" cy="35" rx="18" ry="12" fill="#7a7a8a"/>' +
-      '<ellipse cx="50" cy="28" rx="10" ry="9" fill="#7a7a8a"/>' +
-      '<polygon points="44,18 48,8 52,20" fill="#7a7a8a"/>' +
-      '<polygon points="52,18 58,8 58,22" fill="#7a7a8a"/>' +
-      '<ellipse cx="53" cy="27" rx="1.8" ry="1.8" fill="#1a1a1a"/>' +
-      '<rect x="24" y="42" width="4" height="14" rx="1" fill="#5a5a6a"/>' +
-      '<rect x="32" y="42" width="4" height="14" rx="1" fill="#5a5a6a"/>' +
-      '<rect x="40" y="40" width="4" height="14" rx="1" fill="#5a5a6a"/>' +
-      '<rect x="48" y="40" width="4" height="14" rx="1" fill="#5a5a6a"/>' +
-      '<path d="M18 34 Q10 30 12 38" fill="#9a9aaa"/>' +
-      '</svg>';
-  }
-  if (kind === 'cat') {
-    return '<svg viewBox="0 0 60 55" width="60" height="55" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="30" cy="32" rx="14" ry="11" fill="#c4a574"/>' +
-      '<circle cx="42" cy="24" r="9" fill="#c4a574"/>' +
-      '<polygon points="36,14 38,6 42,16" fill="#c4a574"/>' +
-      '<polygon points="44,14 50,6 50,16" fill="#c4a574"/>' +
-      '<ellipse cx="44" cy="23" rx="1.5" ry="2" fill="#2a2a2a"/>' +
-      '<rect x="22" y="40" width="3.5" height="12" rx="1" fill="#a08050"/>' +
-      '<rect x="28" y="40" width="3.5" height="12" rx="1" fill="#a08050"/>' +
-      '<rect x="34" y="39" width="3.5" height="12" rx="1" fill="#a08050"/>' +
-      '<rect x="40" y="39" width="3.5" height="12" rx="1" fill="#a08050"/>' +
-      '<path d="M16 30 Q8 22 10 34" fill="none" stroke="#c4a574" stroke-width="3"/>' +
-      '</svg>';
-  }
-  // owl
-  return '<svg viewBox="0 0 55 60" width="55" height="60" xmlns="http://www.w3.org/2000/svg">' +
-    '<ellipse cx="28" cy="34" rx="16" ry="18" fill="#8a7040"/>' +
-    '<circle cx="28" cy="22" r="12" fill="#a08050"/>' +
-    '<circle cx="22" cy="22" r="6" fill="#f0e8d0"/>' +
-    '<circle cx="34" cy="22" r="6" fill="#f0e8d0"/>' +
-    '<circle cx="22" cy="22" r="2.5" fill="#1a1a1a"/>' +
-    '<circle cx="34" cy="22" r="2.5" fill="#1a1a1a"/>' +
-    '<polygon points="26,28 28,32 30,28" fill="#e8a020"/>' +
-    '<path d="M14 36 Q8 40 14 44" fill="#6a5030"/>' +
-    '<path d="M42 36 Q48 40 42 44" fill="#6a5030"/>' +
-    '<rect x="24" y="50" width="3" height="8" fill="#e8a020"/>' +
-    '<rect x="30" y="50" width="3" height="8" fill="#e8a020"/>' +
-    '</svg>';
+
+function charImg(ch) {
+  return ch && ch.img ? ch.img : '';
 }
 
-function buildAvatarSVG(ch) {
-  var skin = ch.skin, hair = ch.hair, id = ch.id;
-  var outfitItem = getEquippedItem('outfit');
-  var hatItem = getEquippedItem('hat');
-  var gearItem = getEquippedItem('gear');
-  var isWoman = (id === 'queen' || id === 'pioneer');
-
-  // Outfit drives colors AND silhouette
-  var outfitId = outfitItem ? outfitItem.id : null;
-  var baseColor =
-    outfitId === 'cloak_red' ? '#a01028' :
-    outfitId === 'toga' ? '#f2eadc' :
-    outfitId === 'armor' ? '#9aa4b0' :
-    outfitId === 'frontier' ? '#5c3a1e' :
-    (id === 'roman' ? '#9b1c1c' :
-     id === 'knight' ? '#6a735c' :
-     id === 'queen' ? '#5b2a8a' :
-     id === 'pioneer' ? '#7a4a28' :
-     '#2d6a8a');
-
-  var p = [];
-  p.push('<svg viewBox="0 0 110 160" xmlns="http://www.w3.org/2000/svg">');
-  // ground shadow
-  p.push('<ellipse cx="55" cy="152" rx="24" ry="5" fill="rgba(0,0,0,0.25)"/>');
-
-  // ===================== LOWER BODY =====================
-  if (isWoman) {
-    // Female legs implied under skirt; feminine shoes
-    if (outfitId === 'armor') {
-      p.push('<path d="M38 100 L36 140 L48 140 L48 100 Z" fill="#8a94a0"/>');
-      p.push('<path d="M62 100 L62 140 L74 140 L72 100 Z" fill="#8a94a0"/>');
-    } else if (id === 'queen' || outfitId === 'cloak_red' || outfitId === 'toga') {
-      // Wide elegant gown
-      p.push('<path d="M34 88 C28 105 22 128 20 145 L90 145 C88 128 82 105 76 88 Z" fill="'+baseColor+'"/>');
-      if (id === 'queen' && !outfitId) {
-        p.push('<path d="M40 90 L55 120 L70 90" fill="#e8d060" opacity="0.5"/>');
-        p.push('<path d="M20 145 L90 145 L92 150 L18 150 Z" fill="#c8a84a"/>');
-      }
-      if (outfitId === 'toga') {
-        p.push('<path d="M30 90 Q55 110 80 90" fill="none" stroke="#e8e0d0" stroke-width="6"/>');
-      }
-      if (outfitId === 'cloak_red') {
-        p.push('<path d="M28 70 Q20 100 24 145 L40 145 Q36 100 38 78 Z" fill="#7a0c20" opacity="0.9"/>');
-      }
-    } else {
-      // Pioneer prairie skirt
-      p.push('<path d="M36 90 C32 110 30 130 32 145 L78 145 C80 130 78 110 74 90 Z" fill="'+baseColor+'"/>');
-      p.push('<path d="M42 90 L42 120 L68 120 L68 90" fill="#d8c8a8" opacity="0.5"/>'); // apron
-      if (outfitId === 'frontier') {
-        p.push('<path d="M30 72 L28 145 L42 145 L44 80 Z" fill="#3a2818" opacity="0.85"/>');
-        p.push('<path d="M80 72 L82 145 L68 145 L66 80 Z" fill="#3a2818" opacity="0.85"/>');
-      }
-      if (outfitId === 'cloak_red') {
-        p.push('<path d="M28 70 Q18 110 22 145 L38 145 Q34 100 36 78 Z" fill="#7a0c20"/>');
-      }
+function equippedIconsHTML() {
+  var parts = [];
+  ['hat','outfit','gear','pet'].forEach(function(cat) {
+    var it = getEquippedItem(cat);
+    if (it && it.icon) {
+      parts.push('<div class="eq-icon" title="'+it.name+'"><img src="'+it.icon+'" alt="'+it.name+'"/></div>');
     }
-    p.push('<ellipse cx="40" cy="148" rx="8" ry="3.5" fill="#2a2018"/>');
-    p.push('<ellipse cx="70" cy="148" rx="8" ry="3.5" fill="#2a2018"/>');
-  } else {
-    // Male legs
-    var legColor = outfitId === 'armor' ? '#8a94a0' : (id === 'roman' ? '#6b1520' : (id === 'scribe' ? skin : '#3d342c'));
-    if (id === 'scribe' && !outfitId) {
-      p.push('<path d="M30 95 L70 95 L68 115 L32 115 Z" fill="#d4c48a"/>'); // shendyt
-      p.push('<rect x="38" y="112" width="10" height="30" rx="3" fill="'+skin+'"/>');
-      p.push('<rect x="56" y="112" width="10" height="30" rx="3" fill="'+skin+'"/>');
-    } else {
-      p.push('<rect x="38" y="105" width="11" height="36" rx="3" fill="'+legColor+'"/>');
-      p.push('<rect x="57" y="105" width="11" height="36" rx="3" fill="'+legColor+'"/>');
-    }
-    p.push('<rect x="35" y="136" width="16" height="10" rx="2" fill="#2a2018"/>');
-    p.push('<rect x="55" y="136" width="16" height="10" rx="2" fill="#2a2018"/>');
-    if (outfitId === 'cloak_red') {
-      p.push('<path d="M26 68 Q16 110 20 145 L36 145 Q32 100 34 75 Z" fill="#7a0c20"/>');
-    }
-    if (outfitId === 'toga') {
-      p.push('<path d="M32 70 Q55 95 78 70 L74 110 Q55 120 36 110 Z" fill="#f2eadc"/>');
-      p.push('<path d="M40 72 Q55 90 70 72" fill="none" stroke="#e0d8c8" stroke-width="4"/>');
-    }
-  }
-
-  // ===================== TORSO =====================
-  if (isWoman) {
-    // Hourglass torso
-    p.push('<path d="M40 58 C36 65 35 78 37 92 L73 92 C75 78 74 65 70 58 C64 52 46 52 40 58 Z" fill="'+baseColor+'"/>');
-    // feminine neckline
-    p.push('<path d="M46 58 Q55 66 64 58" fill="'+skin+'"/>');
-    if (outfitId === 'armor') {
-      p.push('<path d="M40 58 C36 65 35 78 37 92 L73 92 C75 78 74 65 70 58 Z" fill="#9aa4b0" stroke="#6a7380"/>');
-      p.push('<path d="M48 62 L52 80 L55 66 L58 80 L62 62" fill="none" stroke="#d0d8e0" stroke-width="1.5"/>');
-    }
-  } else if (outfitId === 'armor' || (id === 'knight' && !outfitId)) {
-    p.push('<path d="M32 58 L32 108 Q55 114 78 108 L78 58 Q55 52 32 58 Z" fill="#9aa4b0" stroke="#5a6570" stroke-width="1.2"/>');
-    p.push('<path d="M42 64 L48 88 L55 68 L62 88 L68 64" fill="none" stroke="#d8e0e8" stroke-width="2"/>');
-    p.push('<rect x="32" y="85" width="46" height="6" fill="#c8a84a"/>');
-  } else if (id === 'roman' && !outfitId) {
-    p.push('<path d="M33 60 L33 108 Q55 114 77 108 L77 60 Q55 54 33 60 Z" fill="'+baseColor+'"/>');
-    for (var y = 66; y < 100; y += 6) {
-      p.push('<rect x="37" y="'+y+'" width="36" height="3.5" rx="1" fill="#c8d0d8"/>');
-    }
-    p.push('<rect x="33" y="88" width="44" height="6" fill="#c8a84a"/>');
-  } else if (id === 'scribe' && !outfitId) {
-    p.push('<path d="M34 60 L34 98 L76 98 L76 60 Q55 54 34 60 Z" fill="#2d6a8a"/>');
-    p.push('<path d="M40 60 L40 72 L70 72 L70 60" fill="#e8d060"/>');
-  } else if (outfitId === 'frontier') {
-    p.push('<path d="M32 58 L32 108 Q55 114 78 108 L78 58 Q55 52 32 58 Z" fill="#5c3a1e"/>');
-    p.push('<path d="M32 58 L28 100 L38 100 L40 62 Z" fill="#3a2818"/>');
-    p.push('<path d="M78 58 L82 100 L72 100 L70 62 Z" fill="#3a2818"/>');
-    p.push('<rect x="48" y="70" width="14" height="12" rx="2" fill="#c8a84a" opacity="0.5"/>');
-  } else if (outfitId === 'toga') {
-    p.push('<path d="M34 60 L34 105 Q55 110 76 105 L76 60 Q55 54 34 60 Z" fill="#f2eadc"/>');
-  } else {
-    p.push('<path d="M33 60 L33 108 Q55 114 77 108 L77 60 Q55 54 33 60 Z" fill="'+baseColor+'"/>');
-  }
-
-  // ===================== ARMS =====================
-  if (isWoman) {
-    p.push('<path d="M28 62 Q22 64 22 78 Q22 92 28 96 Q32 92 32 78 Q32 66 28 62" fill="'+skin+'"/>');
-    p.push('<path d="M82 62 Q88 64 88 78 Q88 92 82 96 Q78 92 78 78 Q78 66 82 62" fill="'+skin+'"/>');
-  } else {
-    p.push('<rect x="18" y="62" width="14" height="38" rx="7" fill="'+skin+'"/>');
-    p.push('<rect x="78" y="62" width="14" height="38" rx="7" fill="'+skin+'"/>');
-  }
-
-  // Male default shields
-  if (!isWoman && !gearItem) {
-    if (id === 'roman') {
-      p.push('<rect x="4" y="68" width="18" height="34" rx="3" fill="#c8d0d8" stroke="#6a2030" stroke-width="2.5"/>');
-      p.push('<circle cx="13" cy="85" r="4" fill="#9b1c1c"/>');
-    }
-    if (id === 'knight') {
-      p.push('<path d="M86 68 L100 74 L98 105 L86 112 L74 105 L72 74 Z" fill="#3d4d7a" stroke="#c8d0d8" stroke-width="1.5"/>');
-    }
-  }
-
-  // ===================== HEAD =====================
-  if (isWoman) {
-    // smaller, rounder female head
-    p.push('<ellipse cx="55" cy="40" rx="17" ry="19" fill="'+skin+'"/>');
-  } else {
-    p.push('<circle cx="55" cy="40" r="19" fill="'+skin+'"/>');
-  }
-  // ears
-  p.push('<ellipse cx="37" cy="40" rx="3.5" ry="5" fill="'+skin+'"/>');
-  p.push('<ellipse cx="73" cy="40" rx="3.5" ry="5" fill="'+skin+'"/>');
-  // eyes
-  p.push('<ellipse cx="48" cy="38" rx="3" ry="3.2" fill="#fff"/>');
-  p.push('<ellipse cx="62" cy="38" rx="3" ry="3.2" fill="#fff"/>');
-  p.push('<circle cx="48.5" cy="38.5" r="1.8" fill="#2a1810"/>');
-  p.push('<circle cx="62.5" cy="38.5" r="1.8" fill="#2a1810"/>');
-  p.push('<circle cx="49" cy="37.8" r="0.6" fill="#fff"/>');
-  p.push('<circle cx="63" cy="37.8" r="0.6" fill="#fff"/>');
-  // brows
-  if (isWoman) {
-    p.push('<path d="M43 33 Q48 30 52 33" fill="none" stroke="'+hair+'" stroke-width="1.4" stroke-linecap="round"/>');
-    p.push('<path d="M58 33 Q63 30 67 33" fill="none" stroke="'+hair+'" stroke-width="1.4" stroke-linecap="round"/>');
-  } else {
-    p.push('<path d="M43 33.5 Q48 31 52 33.5" fill="none" stroke="'+hair+'" stroke-width="1.8" stroke-linecap="round"/>');
-    p.push('<path d="M58 33.5 Q63 31 67 33.5" fill="none" stroke="'+hair+'" stroke-width="1.8" stroke-linecap="round"/>');
-  }
-  // nose
-  p.push('<path d="M55 39 L53 45 L57 45" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.1"/>');
-  // mouth
-  if (isWoman) {
-    p.push('<path d="M49 49 Q55 53 61 49" fill="none" stroke="#b05050" stroke-width="1.6" stroke-linecap="round"/>');
-  } else {
-    p.push('<path d="M49 49.5 Q55 53.5 61 49.5" fill="none" stroke="#8a4030" stroke-width="1.7" stroke-linecap="round"/>');
-  }
-
-  // ===================== HAIR / HATS =====================
-  if (hatItem) {
-    if (hatItem.kind === 'crown') {
-      p.push('<path d="M36 30 L42 12 L48 24 L55 10 L62 24 L68 12 L74 30 Z" fill="#e8d060" stroke="#b8940a" stroke-width="1.2"/>');
-      p.push('<circle cx="42" cy="16" r="2.5" fill="#5ec8ff"/>');
-      p.push('<circle cx="55" cy="14" r="2.5" fill="#ff6b6b"/>');
-      p.push('<circle cx="68" cy="16" r="2.5" fill="#5ec8ff"/>');
-    } else if (hatItem.kind === 'laurel') {
-      p.push('<path d="M34 34 Q28 18 40 14" fill="none" stroke="#3a8a2a" stroke-width="4" stroke-linecap="round"/>');
-      p.push('<path d="M76 34 Q82 18 70 14" fill="none" stroke="#3a8a2a" stroke-width="4" stroke-linecap="round"/>');
-      p.push('<path d="M38 18 Q55 12 72 18" fill="none" stroke="#4a9a3a" stroke-width="2.5"/>');
-    } else if (hatItem.kind === 'helm') {
-      p.push('<path d="M35 30 Q55 10 75 30 L75 48 Q55 56 35 48 Z" fill="#9aa4b0" stroke="#5a6570"/>');
-      p.push('<rect x="51" y="6" width="9" height="16" fill="#c0c8d0"/>');
-      p.push('<rect x="44" y="40" width="22" height="5" fill="#2a3038"/>');
-    } else if (hatItem.kind === 'bonnet') {
-      p.push('<ellipse cx="55" cy="26" rx="26" ry="13" fill="#efe4d0" stroke="#a09080"/>');
-      p.push('<path d="M30 30 Q55 48 80 30" fill="#efe4d0" stroke="#a09080"/>');
-    }
-  } else {
-    // Default character headgear / hair - distinctive
-    if (id === 'roman') {
-      p.push('<path d="M35 30 Q55 12 75 30 L73 42 Q55 36 37 42 Z" fill="#c0c8d0" stroke="#707880"/>');
-      p.push('<path d="M52 6 L55 0 L58 6 L64 26 L46 26 Z" fill="#9b1c1c"/>');
-    } else if (id === 'knight') {
-      p.push('<path d="M35 28 Q55 10 75 28 L75 46 Q55 54 35 46 Z" fill="#9aa4b0" stroke="#5a6570"/>');
-      p.push('<rect x="46" y="38" width="18" height="6" fill="#2a3038"/>');
-    } else if (id === 'queen') {
-      // long flowing hair down shoulders + crown
-      p.push('<path d="M34 32 Q55 10 76 32 L80 70 Q68 58 55 62 Q42 58 30 70 Z" fill="'+hair+'"/>');
-      p.push('<path d="M38 28 L44 12 L50 24 L55 10 L60 24 L66 12 L72 28 Z" fill="#e8d060" stroke="#b8940a"/>');
-    } else if (id === 'pioneer') {
-      // long hair + sunbonnet
-      p.push('<path d="M32 32 Q55 10 78 32 L80 65 Q66 55 55 58 Q44 55 30 65 Z" fill="'+hair+'"/>');
-      p.push('<ellipse cx="55" cy="26" rx="24" ry="11" fill="#e8d8b8" stroke="#a09070"/>');
-      p.push('<path d="M32 30 Q55 46 78 30" fill="#e8d8b8" stroke="#a09070"/>');
-    } else if (id === 'scribe') {
-      p.push('<path d="M32 28 Q55 8 78 28 L82 58 L70 48 L55 54 L40 48 L28 58 Z" fill="#2d6a8a" stroke="#e8d060" stroke-width="1.5"/>');
-      p.push('<path d="M55 12 L55 52" stroke="#e8d060" stroke-width="2.5"/>');
-    }
-  }
-
-  // ===================== HELD GEAR =====================
-  if (gearItem) {
-    if (gearItem.kind === 'sword') {
-      p.push('<rect x="84" y="55" width="5" height="50" rx="1" fill="#c8d0d8" transform="rotate(-15 86 80)"/>');
-      p.push('<rect x="78" y="52" width="16" height="5" fill="#8a7030" transform="rotate(-15 86 54)"/>');
-      p.push('<circle cx="86" cy="50" r="3.5" fill="#c8a84a" transform="rotate(-15 86 54)"/>');
-    } else if (gearItem.kind === 'lance') {
-      p.push('<rect x="88" y="30" width="4" height="85" fill="#c8d0d8" transform="rotate(-12 90 72)"/>');
-      p.push('<path d="M86 28 L92 16 L96 30 Z" fill="#a0a8b0" transform="rotate(-12 90 72)"/>');
-    } else if (gearItem.kind === 'scroll') {
-      p.push('<rect x="82" y="82" width="18" height="24" rx="2" fill="#f0e6c8" stroke="#a09060" stroke-width="1.5"/>');
-      p.push('<path d="M85 88 H97 M85 94 H97 M85 100 H94" stroke="#a09060" stroke-width="1.2"/>');
-    } else if (gearItem.kind === 'compass') {
-      p.push('<circle cx="90" cy="90" r="11" fill="#c4a040" stroke="#8a7020" stroke-width="2"/>');
-      p.push('<circle cx="90" cy="90" r="6" fill="#1a3050"/>');
-      p.push('<path d="M90 85 L91.5 90 L90 95 L88.5 90 Z" fill="#e8d060"/>');
-    }
-  } else if (id === 'scribe') {
-    p.push('<rect x="82" y="82" width="16" height="22" rx="2" fill="#f0e6c8" stroke="#a09060"/>');
-  }
-
-  p.push('</svg>');
-  return p.join('');
+  });
+  return parts.join('');
 }
 
 function renderAvatarInto(container, large) {
@@ -460,14 +221,11 @@ function renderAvatarInto(container, large) {
     for (var i=0;i<CHARACTERS.length;i++) if (CHARACTERS[i].id===selectedCharId) ch=CHARACTERS[i];
   }
   if (!ch) { container.innerHTML=''; return; }
-  var pet = getEquippedItem('pet');
   var sizeClass = large ? ' large' : '';
-  var html = '<div class="avatar-with-pet"><div class="avatar-stage'+sizeClass+'">'+buildAvatarSVG(ch)+'</div>';
-  if (pet) {
-    var pk = pet.id === 'horse' ? 'horse' : pet.id === 'wolf' ? 'wolf' : pet.id === 'cat' ? 'cat' : 'owl';
-    html += '<div class="pet-side" title="'+pet.name+'">'+petSVG(pk)+'</div>';
-  }
-  html += '</div>';
+  var html = '<div class="avatar-with-gear">' +
+    '<div class="avatar-stage'+sizeClass+'"><img class="char-img" src="'+ch.img+'" alt="'+ch.name+'"/></div>' +
+    '<div class="eq-row">'+equippedIconsHTML()+'</div>' +
+    '</div>';
   container.innerHTML = html;
 }
 
@@ -484,7 +242,7 @@ function updateHUD() {
   if (ch) {
     chip.style.display='inline-flex';
     document.getElementById('charName').textContent=ch.name;
-    document.getElementById('charMini').innerHTML=buildAvatarSVG(ch);
+    document.getElementById('charMini').innerHTML='<img src="'+ch.img+'" alt="" style="width:100%;height:100%;object-fit:contain"/>';
   } else chip.style.display='none';
   var st=save.streak||0;
   var sw=document.getElementById('streakWrap');
@@ -497,7 +255,7 @@ function updateHUD() {
     if (st>=2) { hs.classList.remove('hidden'); hs.textContent='Streak x'+st; }
     else hs.classList.add('hidden');
     var parts=[];
-    ['outfit','hat','pet','gear'].forEach(function(cat){ var it=getEquippedItem(cat); if(it) parts.push(it.emoji+' '+it.name); });
+    ['outfit','hat','pet','gear'].forEach(function(cat){ var it=getEquippedItem(cat); if(it) parts.push(it.name); });
     document.getElementById('hubGear').textContent = parts.length ? parts.join(' | ') : 'Visit the Shop to equip items';
   }
 }
@@ -583,11 +341,7 @@ function renderCharSelect(){
   CHARACTERS.forEach(function(ch){
     var b=document.createElement('button'); b.type='button';
     b.className='char-card'+(selectedCharId===ch.id?' selected':'');
-    var prevC=save.character, prevE=save.equipped;
-    save.character=ch.id; save.equipped={outfit:null,hat:null,pet:null,gear:null};
-    var svg=buildAvatarSVG(ch);
-    save.character=prevC; save.equipped=prevE;
-    b.innerHTML='<div class="avatar-stage" style="width:110px;height:145px;margin:0 auto">'+svg+'</div>'+
+    b.innerHTML='<div class="char-pick-img"><img src="'+ch.img+'" alt="'+ch.name+'"/></div>'+
       '<div class="name">'+ch.name+'</div><div class="blurb">'+ch.blurb+'</div>';
     b.addEventListener('click', function(){ selectedCharId=ch.id; renderCharSelect(); document.getElementById('confirmCharBtn').disabled=false; });
     grid.appendChild(b);
@@ -646,7 +400,7 @@ function renderShop(){
     var equipped=save.equipped&&save.equipped[item.cat]===item.id;
     var div=document.createElement('div');
     div.className='shop-item'+(owned?' owned':'')+(equipped?' equipped':'');
-    div.innerHTML='<div class="emoji">'+item.emoji+'</div><div class="name">'+item.name+'</div><div class="price">'+(owned?(equipped?'Equipped':'Owned - equip'):(item.price+' coins'))+'</div>';
+    div.innerHTML='<div class="shop-icon"><img src="'+item.icon+'" alt="'+item.name+'"/></div><div class="name">'+item.name+'</div><div class="price">'+(owned?(equipped?'Equipped':'Owned - equip'):(item.price+' coins'))+'</div>';
     div.addEventListener('click', function(){
       if(!owned){
         if((save.coins||0)<item.price){ alert('Not enough coins!'); return; }
