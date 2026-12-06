@@ -141,6 +141,61 @@ function getEquippedItem(cat){
 
 
 
+
+// Draw base or outfit+head into a fixed-size canvas so scale stays consistent.
+function drawCourierPortrait(canvas, ch, outfit) {
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  function load(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  if (!outfit || !outfit.img) {
+    return load(ch.img).then(function (img) {
+      var scale = Math.min(W / img.width, H / img.height) * 0.92;
+      var dw = img.width * scale, dh = img.height * scale;
+      var dx = (W - dw) / 2, dy = H - dh;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    });
+  }
+
+  return Promise.all([load(outfit.img), load(ch.head || ch.img)]).then(function (imgs) {
+    var body = imgs[0], head = imgs[1];
+
+    // Leave room at top for the head (~22% of canvas)
+    var topPad = H * 0.20;
+    var bodyMaxH = H - topPad;
+    var bodyScale = Math.min(W * 0.95 / body.width, bodyMaxH / body.height);
+    var bw = body.width * bodyScale, bh = body.height * bodyScale;
+    var bx = (W - bw) / 2;
+    var by = H - bh; // feet on the bottom edge
+
+    ctx.drawImage(body, bx, by, bw, bh);
+
+    // Head sized relative to shoulders (~42% of body width)
+    var headTargetW = bw * 0.42;
+    var headScale = headTargetW / head.width;
+    var hw = head.width * headScale, hh = head.height * headScale;
+
+    // Neck opening is near the top of the outfit; sit head into it
+    var neckY = by + bh * 0.06;
+    var hy = neckY - hh * 0.70;
+    // Keep head fully on canvas
+    if (hy < 2) hy = 2;
+    if (hy + hh > H) hy = H - hh - 2;
+    var hx = (W - hw) / 2;
+
+    ctx.drawImage(head, hx, hy, hw, hh);
+  });
+}
+
 function renderAvatarInto(container, large) {
   if (!container) return;
   var ch = getChar();
@@ -151,7 +206,6 @@ function renderAvatarInto(container, large) {
   }
   if (!ch) { container.innerHTML = ''; return; }
 
-  var sizeClass = large ? ' large' : '';
   var outfit = getEquippedItem('outfit');
   var otherChips = [];
   ['hat','gear','pet'].forEach(function (cat) {
@@ -159,26 +213,20 @@ function renderAvatarInto(container, large) {
     if (it) otherChips.push('<span class="eq-chip">'+(it.emoji||'')+' '+it.name+'</span>');
   });
 
-  var body;
-  if (outfit && outfit.img) {
-    // Paper-doll: outfit is the body (no extra feet). Character head sits on the neck.
-    body =
-      '<div class="avatar-composite'+sizeClass+'">' +
-        '<img class="layer-outfit" src="'+outfit.img+'" alt="'+outfit.name+'"/>' +
-        '<img class="layer-head" src="'+(ch.head || ch.img)+'" alt="'+ch.name+'"/>' +
-      '</div>';
-  } else {
-    body =
-      '<div class="avatar-stage'+sizeClass+'">' +
-        '<img class="char-img" src="'+ch.img+'" alt="'+ch.name+'"/>' +
-      '</div>';
-  }
+  var w = large ? 200 : 150;
+  var h = large ? 300 : 230;
 
   container.innerHTML =
-    '<div class="avatar-with-gear">' + body +
-    (otherChips.length ? '<div class="eq-row">'+otherChips.join('')+'</div>' : '') +
-    (outfit ? '<div class="eq-row"><span class="eq-chip">Wearing: '+outfit.name+'</span></div>' : '') +
+    '<div class="avatar-with-gear">' +
+      '<canvas class="avatar-canvas" width="'+w+'" height="'+h+'" style="width:'+w+'px;height:'+h+'px"></canvas>' +
+      (otherChips.length ? '<div class="eq-row">'+otherChips.join('')+'</div>' : '') +
+      (outfit ? '<div class="eq-row"><span class="eq-chip">Wearing: '+outfit.name+'</span></div>' : '') +
     '</div>';
+
+  var canvas = container.querySelector('canvas.avatar-canvas');
+  drawCourierPortrait(canvas, ch, outfit).catch(function (err) {
+    console.warn('portrait draw failed', err);
+  });
 }
 
 function updateHUD() {
