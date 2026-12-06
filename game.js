@@ -12,74 +12,39 @@ const REGIONS = [
 const KINDS = {turning:'Turning point', people:'People / civilization', tech:'Science / culture / tech'};
 
 const CHARACTERS = [
-  {id:'ancient', name:'Ancient Soldier', img:'assets/base_ancient.png', blurb:'A courier from the age of empires and legions.'},
-  {id:'queen', name:'British Queen', img:'assets/base_queen.png', blurb:'Rules with wit; history is her realm.'},
-  {id:'viking', name:'Viking', img:'assets/base_viking.png', blurb:'Crosses the sea-roads of the northern ages.'},
-  {id:'pioneer_woman', name:'Pioneer Woman', img:'assets/base_pioneer_woman.png', blurb:'Wagon, grit, and a map of ages.'},
-  {id:'pioneer_man', name:'Pioneer Man', img:'assets/base_pioneer_man.png', blurb:'Frontier strength for the long trail.'},
-  {id:'native', name:'Native American Woman', img:'assets/base_native.png', blurb:'Keeper of stories older than maps.'}
+  {id:'soldier', name:"Ancient Soldier", img:"assets/soldier.png", blurb:"A courier from the age of empires and legions."},
+  {id:'queen', name:"British Queen", img:"assets/queen.png", blurb:"Rules with wit; history is her realm."},
+  {id:'lady', name:"Village Lady", img:"assets/lady.png", blurb:"Steady hands and a sharp memory for stories."},
+  {id:'viking', name:"Viking", img:"assets/viking.png", blurb:"Crosses the sea-roads of the northern ages."},
+  {id:'pioneer_woman', name:"Pioneer Woman", img:"assets/pioneer_woman.png", blurb:"Wagon, grit, and a map of ages."},
+  {id:'pioneer_man', name:"Pioneer Man", img:"assets/pioneer_man.png", blurb:"Frontier strength for the long trail."},
+  {id:'native', name:"Native American Woman", img:"assets/native.png", blurb:"Keeper of stories older than maps."},
+  {id:'pirate', name:"Pirate", img:"assets/pirate.png", blurb:"Charts strange coasts in search of lost time."},
 ];
 
 const SHOP = [
-  // Headgear
-  {id:'hg_roman_helm', cat:'hat', name:'Roman Crested Helm', price:30, icon:'assets/headgear_roman_a.png'},
-  {id:'hg_laurel', cat:'hat', name:'Laurel Crown', price:20, icon:'assets/headgear_roman_b.png'},
-  {id:'hg_knight_helm', cat:'hat', name:'Knight Helm', price:30, icon:'assets/headgear_knight_a.png'},
-  {id:'hg_hood', cat:'hat', name:'Dark Hood', price:22, icon:'assets/headgear_knight_b.png'},
-  {id:'hg_crown', cat:'hat', name:'Royal Crown', price:45, icon:'assets/headgear_queen_a.png'},
-  {id:'hg_feather_hat', cat:'hat', name:'Feathered Hat', price:28, icon:'assets/headgear_queen_b.png'},
-  {id:'hg_bonnet', cat:'hat', name:'Pioneer Bonnet', price:20, icon:'assets/headgear_pioneer_a.png'},
-  {id:'hg_straw', cat:'hat', name:'Straw Hat', price:18, icon:'assets/headgear_pioneer_b.png'},
-  {id:'hg_nemes', cat:'hat', name:'Pharaoh Nemes', price:35, icon:'assets/headgear_pharaoh_a.png'},
-  {id:'hg_egypt_crown', cat:'hat', name:'Egyptian Crown', price:40, icon:'assets/headgear_pharaoh_b.png'},
-  {id:'hg_tricorn', cat:'hat', name:'Pirate Tricorn', price:28, icon:'assets/headgear_pirate_a.png'},
-  {id:'hg_bandana', cat:'hat', name:'Red Bandana', price:15, icon:'assets/headgear_pirate_b.png'},
-  {id:'hg_viking_helm', cat:'hat', name:'Horned Helm', price:32, icon:'assets/headgear_viking_a.png'},
-  {id:'hg_fur_cap', cat:'hat', name:'Fur Cap', price:20, icon:'assets/headgear_viking_b.png'},
-  // Outfits
-  {id:'out_lorica', cat:'outfit', name:'Roman Lorica', price:40, icon:'assets/outfit_roman_a.png'},
-  {id:'out_toga', cat:'outfit', name:'White Toga', price:30, icon:'assets/outfit_roman_b.png'},
-  {id:'out_surcoat', cat:'outfit', name:'Knight Surcoat', price:40, icon:'assets/outfit_knight_a.png'},
-  {id:'out_cloak', cat:'outfit', name:'Black Crusader Cloak', price:35, icon:'assets/outfit_knight_b.png'},
-  {id:'out_red_gown', cat:'outfit', name:'Crimson Gown', price:45, icon:'assets/outfit_queen_a.png'},
-  {id:'out_blue_gown', cat:'outfit', name:'Royal Blue Gown', price:45, icon:'assets/outfit_queen_b.png'},
-  {id:'out_brown_dress', cat:'outfit', name:'Prairie Dress', price:30, icon:'assets/outfit_pioneer_a.png'},
-  {id:'out_green_dress', cat:'outfit', name:'Green Frontier Dress', price:30, icon:'assets/outfit_pioneer_b.png'},
-  {id:'out_egypt_white', cat:'outfit', name:'Egyptian Linen', price:35, icon:'assets/outfit_pharaoh_a.png'},
-  {id:'out_egypt_blue', cat:'outfit', name:'Royal Egyptian Robe', price:40, icon:'assets/outfit_pharaoh_b.png'},
-  {id:'out_pirate_red', cat:'outfit', name:'Pirate Coat', price:38, icon:'assets/outfit_pirate_a.png'},
-  {id:'out_stripes', cat:'outfit', name:'Sailor Stripes', price:25, icon:'assets/outfit_pirate_b.png'},
-  {id:'out_fur_cloak', cat:'outfit', name:'Viking Fur Cloak', price:40, icon:'assets/outfit_viking_a.png'},
-  {id:'out_blue_tunic', cat:'outfit', name:'Blue Norse Tunic', price:28, icon:'assets/outfit_viking_b.png'},
-  // Gear
-  {id:'gear_gladius', cat:'gear', name:'Gladius', price:30, icon:'assets/gear_roman_a.png'},
-  {id:'gear_laurel_wreath', cat:'gear', name:'Victory Wreath', price:18, icon:'assets/gear_roman_b.png'},
-  {id:'gear_lion_shield', cat:'gear', name:'Lion Shield', price:35, icon:'assets/gear_knight_a.png'},
-  {id:'gear_mace', cat:'gear', name:'Spiked Mace', price:32, icon:'assets/gear_knight_b.png'},
-  {id:'gear_scepter', cat:'gear', name:'Royal Scepter', price:40, icon:'assets/gear_queen_a.png'},
-  {id:'gear_fan', cat:'gear', name:'Court Fan', price:20, icon:'assets/gear_queen_b.png'},
-  {id:'gear_basket', cat:'gear', name:'Pioneer Basket', price:15, icon:'assets/gear_pioneer_a.png'},
-  {id:'gear_lantern', cat:'gear', name:'Trail Lantern', price:18, icon:'assets/gear_pioneer_b.png'},
-  {id:'gear_ankh', cat:'gear', name:'Ankh', price:28, icon:'assets/gear_pharaoh_a.png'},
-  {id:'gear_crook', cat:'gear', name:'Pharaoh Crook', price:30, icon:'assets/gear_pharaoh_b.png'},
-  {id:'gear_pistol', cat:'gear', name:'Flintlock', price:35, icon:'assets/gear_pirate_a.png'},
-  {id:'gear_spyglass', cat:'gear', name:'Spyglass', price:25, icon:'assets/gear_pirate_b.png'},
-  {id:'gear_axe', cat:'gear', name:'Viking Axe', price:32, icon:'assets/gear_viking_a.png'},
-  {id:'gear_round_shield', cat:'gear', name:'Round Shield', price:28, icon:'assets/gear_viking_b.png'},
-  // Pets
-  {id:'pet_dog', cat:'pet', name:'Loyal Dog', price:40, icon:'assets/pet_roman_a.png'},
-  {id:'pet_cat', cat:'pet', name:'Temple Cat', price:35, icon:'assets/pet_roman_b.png'},
-  {id:'pet_horse', cat:'pet', name:'Travel Horse', price:55, icon:'assets/pet_knight_b.png'},
-  {id:'pet_wolf', cat:'pet', name:'Camp Wolf', price:50, icon:'assets/pet_knight_a.png'},
-  {id:'pet_owl', cat:'pet', name:'Snow Owl', price:45, icon:'assets/pet_viking_b.png'},
-  {id:'pet_peacock', cat:'pet', name:'Royal Peacock', price:50, icon:'assets/pet_queen_a.png'},
-  {id:'pet_camel', cat:'pet', name:'Desert Camel', price:48, icon:'assets/pet_pharaoh_a.png'},
-  {id:'pet_parrot', cat:'pet', name:'Ship Parrot', price:40, icon:'assets/pet_pirate_a.png'},
-  {id:'pet_bear', cat:'pet', name:'North Bear Cub', price:55, icon:'assets/pet_viking_a.png'}
+  {id:'hat_crown', cat:'hat', name:'Royal Crown', price:40, emoji:'👑'},
+  {id:'hat_helm', cat:'hat', name:'Iron Helm', price:30, emoji:'⛑️'},
+  {id:'hat_bonnet', cat:'hat', name:'Sun Bonnet', price:20, emoji:'👒'},
+  {id:'hat_tricorn', cat:'hat', name:'Tricorn Hat', price:28, emoji:'🎩'},
+  {id:'hat_laurel', cat:'hat', name:'Laurel Crown', price:22, emoji:'🌿'},
+  {id:'out_cloak', cat:'outfit', name:'Travel Cloak', price:35, emoji:'🧥'},
+  {id:'out_armor', cat:'outfit', name:'Light Armor', price:40, emoji:'🦺'},
+  {id:'out_gown', cat:'outfit', name:'Formal Gown', price:45, emoji:'👗'},
+  {id:'out_coat', cat:'outfit', name:'Frontier Coat', price:35, emoji:'🧥'},
+  {id:'gear_sword', cat:'gear', name:'Courier Blade', price:30, emoji:'🗡️'},
+  {id:'gear_scroll', cat:'gear', name:'Archive Scroll', price:15, emoji:'📜'},
+  {id:'gear_compass', cat:'gear', name:'Brass Compass', price:25, emoji:'🧭'},
+  {id:'gear_lantern', cat:'gear', name:'Trail Lantern', price:18, emoji:'🏮'},
+  {id:'pet_dog', cat:'pet', name:'Loyal Dog', price:40, emoji:'🐕'},
+  {id:'pet_horse', cat:'pet', name:'Travel Horse', price:55, emoji:'🐴'},
+  {id:'pet_owl', cat:'pet', name:'Wise Owl', price:45, emoji:'🦉'},
+  {id:'pet_cat', cat:'pet', name:'Temple Cat', price:35, emoji:'🐈'}
 ];
 
+
 const RANKS = [[0,'Apprentice Courier'],[12,'Timeline Runner'],[30,'Era Scout'],[60,'Chronicle Keeper'],[100,'Master Courier']];
-const SAVE_KEY = 'timeCourierSaveV10';
+const SAVE_KEY = 'timeCourierSaveV11';
 
 const STREAK_STORIES = [
   {title:'The fracture flickers', body:'Three seals in a row. For a moment the Timeline glows steady - as if the ages themselves noticed your work. Keep moving, Courier. More threads remain loose in the centuries ahead.'},
@@ -199,34 +164,29 @@ function getEquippedItem(cat){
 
 
 
-function charImg(ch) {
-  return ch && ch.img ? ch.img : '';
-}
-
-function equippedIconsHTML() {
-  var parts = [];
-  ['hat','outfit','gear','pet'].forEach(function(cat) {
-    var it = getEquippedItem(cat);
-    if (it && it.icon) {
-      parts.push('<div class="eq-icon" title="'+it.name+'"><img src="'+it.icon+'" alt="'+it.name+'"/></div>');
-    }
-  });
-  return parts.join('');
-}
 
 function renderAvatarInto(container, large) {
   if (!container) return;
   var ch = getChar();
   if (!ch && selectedCharId) {
-    for (var i=0;i<CHARACTERS.length;i++) if (CHARACTERS[i].id===selectedCharId) ch=CHARACTERS[i];
+    for (var i = 0; i < CHARACTERS.length; i++) {
+      if (CHARACTERS[i].id === selectedCharId) { ch = CHARACTERS[i]; break; }
+    }
   }
-  if (!ch) { container.innerHTML=''; return; }
+  if (!ch) { container.innerHTML = ''; return; }
   var sizeClass = large ? ' large' : '';
-  var html = '<div class="avatar-with-gear">' +
-    '<div class="avatar-stage'+sizeClass+'"><img class="char-img" src="'+ch.img+'" alt="'+ch.name+'"/></div>' +
-    '<div class="eq-row">'+equippedIconsHTML()+'</div>' +
+  var eq = [];
+  ['hat','outfit','gear','pet'].forEach(function (cat) {
+    var it = getEquippedItem(cat);
+    if (it) eq.push('<span class="eq-chip" title="'+it.name+'">'+(it.emoji || '')+' '+it.name+'</span>');
+  });
+  container.innerHTML =
+    '<div class="avatar-with-gear">' +
+      '<div class="avatar-stage'+sizeClass+'">' +
+        '<img class="char-img" src="'+ch.img+'" alt="'+ch.name+'"/>' +
+      '</div>' +
+      (eq.length ? '<div class="eq-row">'+eq.join('')+'</div>' : '') +
     '</div>';
-  container.innerHTML = html;
 }
 
 function updateHUD() {
@@ -242,7 +202,7 @@ function updateHUD() {
   if (ch) {
     chip.style.display='inline-flex';
     document.getElementById('charName').textContent=ch.name;
-    document.getElementById('charMini').innerHTML='<img src="'+ch.img+'" alt="" style="width:100%;height:100%;object-fit:contain"/>';
+    document.getElementById('charMini').innerHTML = '<img src="' + ch.img + '" alt=""/>';
   } else chip.style.display='none';
   var st=save.streak||0;
   var sw=document.getElementById('streakWrap');
@@ -337,16 +297,24 @@ document.getElementById('musicBtn').addEventListener('click', function(){
 
 /* Character select */
 function renderCharSelect(){
-  var grid=document.getElementById('charGrid'); grid.innerHTML='';
-  CHARACTERS.forEach(function(ch){
-    var b=document.createElement('button'); b.type='button';
-    b.className='char-card'+(selectedCharId===ch.id?' selected':'');
-    b.innerHTML='<div class="char-pick-img"><img src="'+ch.img+'" alt="'+ch.name+'"/></div>'+
-      '<div class="name">'+ch.name+'</div><div class="blurb">'+ch.blurb+'</div>';
-    b.addEventListener('click', function(){ selectedCharId=ch.id; renderCharSelect(); document.getElementById('confirmCharBtn').disabled=false; });
+  var grid = document.getElementById('charGrid');
+  grid.innerHTML = '';
+  CHARACTERS.forEach(function (ch) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'char-card' + (selectedCharId === ch.id ? ' selected' : '');
+    b.innerHTML =
+      '<div class="char-pick-img"><img src="'+ch.img+'" alt="'+ch.name+'"/></div>' +
+      '<div class="name">'+ch.name+'</div>' +
+      '<div class="blurb">'+ch.blurb+'</div>';
+    b.addEventListener('click', function () {
+      selectedCharId = ch.id;
+      renderCharSelect();
+      document.getElementById('confirmCharBtn').disabled = false;
+    });
     grid.appendChild(b);
   });
-  document.getElementById('confirmCharBtn').disabled=!selectedCharId;
+  document.getElementById('confirmCharBtn').disabled = !selectedCharId;
   show('viewChar');
 }
 document.getElementById('confirmCharBtn').addEventListener('click', function(){
@@ -400,7 +368,7 @@ function renderShop(){
     var equipped=save.equipped&&save.equipped[item.cat]===item.id;
     var div=document.createElement('div');
     div.className='shop-item'+(owned?' owned':'')+(equipped?' equipped':'');
-    div.innerHTML='<div class="shop-icon"><img src="'+item.icon+'" alt="'+item.name+'"/></div><div class="name">'+item.name+'</div><div class="price">'+(owned?(equipped?'Equipped':'Owned - equip'):(item.price+' coins'))+'</div>';
+    div.innerHTML='<div class="emoji">'+(item.emoji||'')+'</div><div class="name">'+item.name+'</div><div class="price">'+(owned?(equipped?'Equipped':'Owned - equip'):(item.price+' coins'))+'</div>';
     div.addEventListener('click', function(){
       if(!owned){
         if((save.coins||0)<item.price){ alert('Not enough coins!'); return; }
